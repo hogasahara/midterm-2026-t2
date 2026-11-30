@@ -1,0 +1,9 @@
+{
+  "note": "二学期期末テストの共有ページの設定。exam は日程が決まったら {\"date\": \"12/8\", \"weekday\": \"火\", \"period\": \"①8:45\"} の形で書く（null のあいだは「試験 日程未定」と出す）",
+  "course": "二学期期末テスト（高1）",
+  "subjects": {
+    "地理": {"folder": "chiri", "label": "地理総合", "exam": null},
+    "歴史": {"folder": "rekishi", "label": "歴史総合", "exam": null},
+    "保健": {"folder": "hoken", "label": "保健", "exam": null}
+  }
+}

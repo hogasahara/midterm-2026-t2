@@ -292,6 +292,7 @@ function meter(list) {
     el("i", { class: "m-ok", style: `width:${ok}%` }), el("i", { class: "m-ng", style: `width:${ng}%` }));
 }
 function daysLeft() {
+  if (!DRILL.exam_date) return null;                           // 試験日が未定
   const now = new Date(Date.now() + 9 * 3600e3);              // 日本時間
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const [y, m, d] = DRILL.exam_date.split("-").map(Number);
@@ -320,7 +321,7 @@ function home() {
       el("div", { class: "eyebrow" }, DRILL.course), title,
       el("div", { class: "exam" },
         el("span", null, "試験 ", el("strong", null, DRILL.exam)),
-        el("span", { class: "days" }, dl > 0 ? `あと${dl}日` : dl === 0 ? "今日が試験" : "試験は終了"),
+        dl === null ? null : el("span", { class: "days" }, dl > 0 ? `あと${dl}日` : dl === 0 ? "今日が試験" : "試験は終了"),
         el("span", null, `全${items.length}問`))),
     el("div", { class: "progress" },
       el("div", { class: "stats" },

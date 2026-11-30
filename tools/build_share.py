@@ -3,6 +3,8 @@
 
 drills/<教科>/*.json（一問一答ドリル）を share/template.html に埋め込み、
 share/<教科フォルダ名>.html を出力する。複数の JSON がある教科は1ページにまとめる。
+期末のドリルは drills/<教科>/final/*.json に置き、share/<教科フォルダ名>-final.html を出力する
+（中間とは別のページ・別の○×記録。教科と試験日程は data/final.json）。
 
 使い方:  python3 tools/build_share.py
 
@@ -35,6 +37,7 @@ ACCENTS = {
     "rekishi": ("#7d3c2a", "#e3a590"),
     "math-alpha": ("#4a5aa0", "#a6b3f0"),
     "kanbun": ("#5c6b2a", "#c2d17a"),
+    "hoken": ("#2a6f8a", "#7cc3de"),
 }
 
 
@@ -129,22 +132,47 @@ def main():
     plan = json.loads((ROOT / "data/plan.json").read_text(encoding="utf-8"))
     tpl = (ROOT / "share/template.html").read_text(encoding="utf-8")
     by_folder = {v["folder"]: k for k, v in plan["subjects"].items()}
+    midterm = {"course": "二学期中間テスト（高1）", "page_title": "中間ドリル"}
 
     for folder, subject in by_folder.items():
         files = sorted((ROOT / "drills" / folder).glob("*.json"))
         if files:
-            build(tpl, plan, folder, subject, files, folder)
+            build(tpl, folder, files, folder, {**midterm, **exam_of_plan(plan, subject)})
         # drills/<教科>/private/*.json は1ファイル1ページの個人用（JSON の page_id がページの名前と記録のキー）
         for f in sorted((ROOT / "drills" / folder / "private").glob("*.json")):
-            build(tpl, plan, folder, subject, [f], json.loads(f.read_text(encoding="utf-8"))["page_id"])
+            build(tpl, folder, [f], json.loads(f.read_text(encoding="utf-8"))["page_id"],
+                  {**midterm, **exam_of_plan(plan, subject)})
+
+    # 期末（drills/<教科>/final/*.json → share/<教科>-final.html）
+    final = json.loads((ROOT / "data/final.json").read_text(encoding="utf-8"))
+    for subject, v in final["subjects"].items():
+        files = sorted((ROOT / "drills" / v["folder"] / "final").glob("*.json"))
+        if files:
+            build(tpl, v["folder"], files, f"{v['folder']}-final",
+                  {"course": final["course"], "page_title": "期末ドリル", **exam_of_final(v)})
 
 
-def build(tpl, plan, folder, subject, files, page_id):
+def exam_of_plan(plan, subject):
+    exam, exam_date, label = exam_info(plan, subject)
+    return {"exam": exam, "exam_date": exam_date, "label": label}
+
+
+def exam_of_final(v):
+    """data/final.json の教科の試験日程（未定なら exam_date は空で、ページに残り日数を出さない）。"""
+    e = v.get("exam")
+    if not e:
+        return {"exam": "日程未定", "exam_date": "", "label": v["label"]}
+    m, d = (int(x) for x in e["date"].split("/"))
+    return {"exam": f"{e['date']}（{e['weekday']}）{e['period']}", "exam_date": f"{YEAR}-{m:02d}-{d:02d}",
+            "label": v["label"]}
+
+
+def build(tpl, folder, files, page_id, term):
     raw = [json.loads(f.read_text(encoding="utf-8")) for f in files]
     drills, sections, _ = arrange(raw)
     main = [d for d in drills if d.get("kind") != "jiji"] or drills
     jiji = [d for d in drills if d.get("kind") == "jiji"]
-    exam, exam_date, course = exam_info(plan, subject)
+    exam, exam_date, course = term["exam"], term["exam_date"], term["label"]
     # 図つきの選択問題（辞書の問題）は SVG を作って持たせる
     sections = [{**s, "items": [{**it, "svg": figures.render(it)} if isinstance(it, dict) else it
                                 for it in s["items"]]} for s in sections]
@@ -154,7 +182,7 @@ def build(tpl, plan, folder, subject, files, page_id):
         group_notes["時事問題"] = jiji[0].get("range", "")
     data = {
         "id": page_id,
-        "course": f"二学期中間テスト（高1）・{course}",
+        "course": f"{term['course']}・{course}",
         "title": " ／ ".join(d["title"] for d in main),
         "exam": exam,
         "exam_date": exam_date,
@@ -168,7 +196,7 @@ def build(tpl, plan, folder, subject, files, page_id):
         "migrations": migrations(raw),
     }
     light, dark = ACCENTS[folder]
-    page = (tpl.replace("__TITLE__", raw[0].get("page_title", f"{course} 中間ドリル"))
+    page = (tpl.replace("__TITLE__", raw[0].get("page_title", f"{course} {term['page_title']}"))
                .replace("__ACCENT_SOFT_LIGHT__", mix(light, "#ffffff", 0.12))
                .replace("__ACCENT_SOFT_DARK__", mix(dark, "#1a201d", 0.16))
                .replace("__ACCENT_LIGHT__", light)

@@ -1,0 +1,610 @@
+<title>地理総合 期末ドリル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500;600&family=Shippori+Mincho+B1:wght@700;800&display=swap">
+<style>
+/* Layout: 開くとメニュー（進み具合＋6つの学習ボタン）だけ。ボタンから「1問ずつ解く画面」か「一覧」に入る。教科ごとにアクセント色だけ変える */
+:root{
+  --accent:#2f6f5e;
+  --accent-ink:#ffffff;
+  --accent-soft:#e6eeec;
+  --bg:#f6f7f5;
+  --paper:#ffffff;
+  --ink:#1c211f;
+  --muted:#5f6864;
+  --line:#dde2df;
+  --ok:#1f7a4d;
+  --ok-bg:#e3f3ea;
+  --ng:#b3361f;
+  --ng-bg:#fbe7e2;
+  --star:#9a6a00;
+  --sea:#d6e6f0;
+  --land:#f1ece0;
+  --coast:#8a9389;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-type:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --accent:#6cc2a6;--accent-ink:#0f1412;--accent-soft:#273a33;--bg:#121614;--paper:#1a201d;--ink:#e6ebe8;--muted:#9aa49f;--line:#2c3430;
+  --ok:#6fd19c;--ok-bg:#183326;--ng:#ff9a85;--ng-bg:#3a1f19;--star:#f2c14e;--sea:#18303b;--land:#3b4038;--coast:#7d877f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --accent:#6cc2a6;--accent-ink:#0f1412;--accent-soft:#273a33;--bg:#121614;--paper:#1a201d;--ink:#e6ebe8;--muted:#9aa49f;--line:#2c3430;
+  --ok:#6fd19c;--ok-bg:#183326;--ng:#ff9a85;--ng-bg:#3a1f19;--star:#f2c14e;--sea:#18303b;--land:#3b4038;--coast:#7d877f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ヘッダー */
+header{display:grid;gap:6px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6.4vw,36px);line-height:1.25;margin:0;text-wrap:balance}
+h1 .seg{display:inline-block}
+.exam{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--muted)}
+.exam strong{color:var(--ink)}
+.days{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:4px;padding:1px 8px;font-size:13px}
+
+/* 進み具合 */
+.progress{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;font-variant-numeric:tabular-nums;align-items:baseline}
+.stats b{font-size:20px}
+.s-ok{color:var(--ok)}.s-ng{color:var(--ng)}.s-todo{color:var(--muted)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.m-ok{background:var(--ok)}.m-ng{background:var(--ng)}
+
+/* メニューのボタン */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{display:grid;gap:2px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;min-height:84px;align-content:start}
+.mode:hover{border-color:var(--accent)}
+.mode .label{font-weight:700;font-size:17px}
+.mode .sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mode.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mode.primary .sub{color:inherit;opacity:.85}
+.mode:disabled{cursor:default;opacity:.5}
+.mode.wide{grid-column:1/-1;min-height:0}
+.modes.vocab .wide{order:-2}
+.modes.vocab .wide.wrong{order:-1}
+.modes.simple{gap:12px}
+.modes.simple .mode{padding:20px 18px;gap:4px}
+.modes.simple .label{font-size:20px}
+.mode:disabled:hover{border-color:var(--line)}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted)}
+details summary{cursor:pointer}
+details p{margin:6px 0 0;max-width:36em}
+.link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+.card .link{justify-self:start}
+.link:disabled{opacity:.4;cursor:default}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+
+/* 画面上部（戻る） */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.back{border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;background:var(--paper)}
+.where{font-weight:700}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+h2{font-size:18px;margin:0;text-wrap:balance}
+
+/* 単元・問題数の選択 */
+.choices{display:grid;gap:8px}
+.choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.choice:hover{border-color:var(--accent)}
+.choice .c-title{font-weight:700}
+.choice .c-meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.choice .meter{grid-column:1/-1;height:5px}
+.ghead{font-size:14px;color:var(--muted);margin:10px 0 0;letter-spacing:.04em}
+.ghead:first-child{margin-top:0}
+
+/* 1問ずつ解く画面 */
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 16px;display:grid;gap:14px;min-height:240px;align-content:start}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--muted);align-items:center}
+.badge{border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
+.b-star{color:var(--star);border:1px solid var(--star)}
+.b-ng{color:var(--ng);border:1px solid var(--ng)}
+.b-ok{color:var(--ok);border:1px solid var(--ok)}
+.qtext{font-size:19px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}
+.reveal{border:2px dashed var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:14px;font-weight:700;cursor:pointer;font-size:16px}
+.hintbtn{justify-self:start;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:4px 14px;font-size:14px;cursor:pointer}
+.hint{justify-self:start;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 14px;font-size:15px}
+.fig{border-radius:8px;overflow:hidden;background:var(--paper)}
+.fig svg{display:block;width:100%;height:auto}
+.fig svg.fig-tall{max-width:420px;margin:0 auto}
+.figpair{display:grid;gap:6px}
+@media (min-width:640px){.figpair{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}}
+.fig-sea{fill:var(--sea)}
+.fig-land{fill:var(--land);stroke:var(--coast)}
+.fig-eq{stroke:var(--coast);fill:none}
+.fig-mk{fill:var(--ng);stroke:var(--paper)}
+.fig-mkl{fill:var(--ink);stroke:var(--paper);paint-order:stroke;font-weight:700;font-family:var(--f-body)}
+.fig-grid{stroke:var(--line);stroke-width:1}
+.fig-zero{stroke:var(--muted)}
+.fig-bar{fill:var(--accent);opacity:.75}
+.fig-line{fill:none;stroke:var(--ng);stroke-width:2}
+.fig-dot{fill:var(--ng)}
+.fig-ax{fill:var(--muted);font-size:10px;font-family:var(--f-body)}
+.fig-cap{fill:var(--ink);font-size:10.5px;font-family:var(--f-body)}
+.rows .fig{margin:4px 0;max-width:420px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts:has(.opt:nth-child(4)):not(:has(.opt:nth-child(5))) .opt{min-height:44px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.wrong{background:var(--ng-bg);border-color:var(--ng);color:var(--ng);font-weight:700}
+.note{font-size:14px;color:var(--muted);line-height:1.6}
+.type{width:100%;font-family:var(--f-type);font-size:22px;font-weight:500;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.type:focus{border-color:var(--accent);outline:none}
+.type.ok{border-color:var(--ok);background:var(--ok-bg)}
+.type.ng{border-color:var(--ng);background:var(--ng-bg)}
+.typebtns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.verdict{border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.ng{background:var(--ng-bg);color:var(--ng)}
+.vmark{font-weight:700;font-size:34px;line-height:1}
+.vword{font-family:var(--f-type);font-size:22px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.answer{font-size:19px;font-weight:700;background:var(--accent-soft);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.judge button{border-radius:10px;padding:14px 8px;font-weight:700;font-size:16px;cursor:pointer;border:2px solid}
+.j-ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.j-ng{background:var(--ng-bg);border-color:var(--ng);color:var(--ng)}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.nav button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 0}
+.nav button:disabled{opacity:.35;cursor:default}
+.keys{font-size:12px;color:var(--muted);text-align:center}
+@media (hover:none){.keys{display:none}}
+
+/* 結果 */
+.result{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 16px;display:grid;gap:12px;text-align:center}
+.result .big{font-family:var(--f-display);font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.result .stats{justify-content:center}
+.actions{display:grid;gap:8px}
+.btn{border-radius:10px;padding:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--paper)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* まとめ一覧 */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.sheet{display:grid;gap:16px}
+.sheet h3{font-size:15px;margin:0 0 6px;color:var(--muted);text-wrap:balance}
+.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:2px 8px;padding:9px 12px;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows .no{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.rows .st{color:var(--star)}
+.rows .qa{display:grid;gap:2px}
+.rows .q{overflow-wrap:anywhere;white-space:pre-line}
+.rows .a{font-weight:700;overflow-wrap:anywhere}
+.rows .a.hide{color:transparent;background:var(--line);border-radius:4px;cursor:pointer;user-select:none}
+.rows li.ok{box-shadow:inset 3px 0 0 var(--ok)}
+.rows li.ng{box-shadow:inset 3px 0 0 var(--ng)}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+footer{font-size:12px;color:var(--muted);display:grid;gap:2px}
+@media (max-width:340px){.modes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.answer{animation:fade .18s ease-out}@keyframes fade{from{opacity:.5}to{opacity:1}}}
+</style>
+
+
+<div class="wrap" id="app"></div>
+
+<script>
+const DRILL = {"id": "chiri-final", "course": "二学期期末テスト（高1）・地理総合", "title": "地理ドリル　地図と時差・日本の地形と自然災害", "exam": "日程未定", "exam_date": "", "source": "授業ノート", "updated": "2026-11-30", "group_notes": {"計算・選択問題": "時差の計算と、図法・地図の選択問題"}, "vocab": [], "sections": [{"title": "1. 地球上の位置と時差", "items": [["経度0度の経線を何というか。", "本初子午線", 1], ["本初子午線が通る、イギリスの天文台は。", "（旧）グリニッジ天文台"], ["経度180度の経線にほぼ沿って引かれている線は。", "日付変更線", 1], ["日本の標準時子午線は東経何度か。", "東経135度", 1], ["経度が何度ちがうと、1時間の時差が生じるか。", "15度", 1], ["複数の時間帯（標準時）を使っている国で、ロシアの時間帯の数は。", "11"], ["アメリカ合衆国の時間帯の数は（本土・ハワイ・アラスカの合計）。", "6（本土4＋ハワイ1＋アラスカ1）"], ["オーストラリアの時間帯の数は。", "3"], ["国土が東西に広いのに、時間帯が1つだけの国は。", "中国", 1], ["夏に時計の針を進め、日の出ている時間を有効に使う制度を何というか。", "サマータイム", 1], ["ヨーロッパやアメリカでサマータイムが導入されている理由として、ノートにある地理的な条件は。", "緯度が高い（冬の日照時間が短い）"], ["サマータイムのメリットを3つ（ノートの言い方で）。", "夏季の日光浴時間を長くとれる・照明をつける時間が短くなって省エネ・仕事後のゆとりの時間ができる"], ["サマータイムのデメリットは。", "生活リズムが不安定になる"]]}, {"title": "2. 地図の歴史と図法", "items": [["古代ギリシャで、子午線の全周（地球の大きさ）を測定した人物は。", "エラトステネス"], ["古代ローマで、経緯線を用いた世界図を作成した人物は。", "プトレマイオス"], ["中世ヨーロッパの、キリスト教的世界観による地図は。", "TOマップ"], ["中世の、イスラム教の世界でつくられた世界図は。", "イドリーシーの世界図"], ["大航海時代に発明された図法としてノートにあるものは。", "メルカトル図法"], ["地図の4要素は、距離・方角・面積と何が正確であることか。", "形（角）"], ["地図の4要素は、何によって正確になるように作製されるか。", "地図投影法"], ["投影法による分類で、地球に平面を接して投影する図法をまとめて何というか。", "平面図法"], ["平面図法の3種類（光源の位置による）は。", "正射図法・平射図法・心射図法"], ["平面図法で、光源を地球の中心に置いて投影する図法は。", "心射図法"], ["投影面を極に接する投影を何というか。", "正軸投影"], ["投影面を赤道に接する投影を何というか。", "横軸投影"], ["投影面を極でも赤道でもない所に接する投影を何というか。", "斜軸投影"], ["投影法による分類で、円筒図法・円錐図法をまとめて何というか。", "展開図法"], ["平面図法と展開図法のいいところどりをした図法をまとめて何というか。", "任意図法"], ["面積が正しく表される図法をまとめて何というか。", "正積図法", 1], ["正積図法は、主に何に利用されるか。", "分布図"], ["正積図法のうち、高緯度のゆがみが大きい図法は。", "サンソン図法"], ["サンソン図法の高緯度のゆがみを是正した正積図法は。", "モルワイデ図法"], ["低緯度をサンソン図法、高緯度をモルワイデ図法で描き、合体させた図法は。", "ホモロサイン図法（グード図法）", 1], ["ホモロサイン図法で、サンソン図法とモルワイデ図法の分かれ目となる緯度は。", "40度44分"], ["角度が正しく表される円筒図法で、2点を結ぶ直線が等角航路になる図法は。", "メルカトル図法", 1], ["メルカトル図法は、主に何に利用されるか。", "航海図"], ["図の中心と任意の点を結ぶ直線の方位と距離が正しい図法は。", "正距方位図法", 1], ["正距方位図法で、図の中心から任意の点への直線が示す最短コースを何というか。", "大圏コース", 1], ["正距方位図法は、主に何に利用されるか。", "航空図"], ["地球上で、ある地点の正反対にある地点を何というか。", "対蹠点", 1], ["正距方位図法で、図の外周は何を表すか。", "中心の対蹠点"]]}, {"title": "3. 一般図・主題図と地理情報", "items": [["地形や土地のようすなどを総合的に表した地図を何というか。", "一般図"], ["一般図の例としてノートにあるものは。", "地形図"], ["特定のテーマを表した地図を何というか。", "主題図", 1], ["統計地図のうち、数量の分布を点で表した地図は。", "ドットマップ"], ["統計地図のうち、同じ値の地点を線で結んだ地図は。", "等値線図"], ["統計地図のうち、人やものの移動などを表す地図は。", "流線図"], ["ドットマップ・等値線図などのように、数量そのものの分布を表した地図をまとめて何というか。", "絶対分布図"], ["人口密度など、いったん計算した値（割合など）の分布を表す地図をまとめて何というか。", "相対分布図"], ["地域ごとに数値をいくつかの階級に分けて色や模様で塗り分けた地図は。", "階級区分図（コロプレスマップ）", 1], ["地域を同じ大きさの網目（メッシュ）に区切って表した地図は。", "メッシュマップ"], ["数値の大きさに合わせて国や地域の形・面積を変形させて表した地図は。", "カルトグラム（図形表現図）"], ["主題図のうち、航海に利用され、海底のようすが描かれている地図は。", "海図"], ["主題図のうち、土地がどのように使われているかを表した地図は。", "土地利用図"], ["主題図のうち、ガソリンスタンドの所在地などが描かれている地図は。", "道路地図"], ["自然災害の被害を予測し、危険な場所や避難場所などを示した地図は。", "ハザードマップ", 1], ["人工衛星などを使い、遠隔から地表のようすを測定する技術は。", "リモートセンシング", 1], ["人工衛星を使って地球上の位置を測定するしくみ（全球測位衛星システム）の略称は。", "GNSS"], ["GNSSのうち、アメリカで開発されたものは。", "GPS"], ["地図の作成・分析を行い、交通網や人口などの複数の情報を重ね合わせて分析するシステムは。", "地理情報システム（GIS）", 1]]}, {"title": "4. 日本の地形", "items": [["日本列島付近で接している4つのプレートは。", "ユーラシアプレート・北アメリカプレート・太平洋プレート・フィリピン海プレート", 1], ["日本付近の4つのプレートのうち、大陸プレートを2つ。", "ユーラシアプレート・北アメリカプレート"], ["日本付近の4つのプレートのうち、海洋プレートを2つ。", "太平洋プレート・フィリピン海プレート"], ["日本列島がプレートの境界にあることで多い現象を2つ（ノートの言い方で）。", "火山の噴火・地震"], ["西日本を南北に分ける大断層を何というか。", "中央構造線", 1], ["中央構造線の北側（日本海側）を何というか。", "内帯"], ["中央構造線の南側（太平洋側）を何というか。", "外帯"], ["内帯の山地はどのような地形か。例の山地も答えよ。", "なだらか（例：中国山地）"], ["外帯の山地はどのような地形か。例の山地も答えよ。", "けわしい（例：四国山地）"], ["本州の中央部を南北に横切る大きな溝状の地帯を何というか。", "フォッサマグナ", 1], ["フォッサマグナの西の縁にあたる断層線は。", "糸魚川・静岡構造線", 1], ["日本の国土のうち、山地（丘陵をふくむ）が占める割合と、そこに住む人の割合は（ノートの数字）。", "国土の約75％、人口の約20％"], ["沖積平野や三角州などの低地が国土に占める割合と、そこに住む人の割合は（ノートの数字）。", "国土の約14％、人口の約50％"], ["洪積台地などの台地が国土に占める割合と、そこに住む人の割合は（ノートの数字）。", "国土の約11％、人口の約30％"], ["日本の川の特徴を2つ。", "長さが短い・勾配が急", 1], ["日本の川は長さが短く勾配が急なため、どのような力が強いか。", "侵食・運搬・堆積の力"]]}, {"title": "5. 日本の気候", "items": [["日本の夏に吹く季節風の向きは。", "南東季節風", 1], ["日本の冬に吹く季節風の向きは。", "北西季節風", 1], ["夏の南東季節風がもたらす気候は。", "温暖・湿潤"], ["冬の北西季節風がもたらす気候は。", "冷涼・乾燥"], ["北海道を除く日本の大部分の気候区は（ケッペンの記号も）。", "温暖湿潤気候（Cfa）", 1], ["北海道の気候区は（ケッペンの記号も）。", "亜寒帯湿潤気候（Df）"], ["初夏（6月）の長雨を何というか。", "梅雨", 1], ["梅雨は、どの2つの高気圧の間にできる前線によるものか。", "オホーツク海高気圧・太平洋高気圧", 1], ["オホーツク海高気圧の性質は。", "寒冷・湿潤"], ["太平洋高気圧の性質は。", "温暖・湿潤"], ["夏（7〜8月）、南東季節風によって日本はどのような気候になるか。", "高温湿潤（多雨・暑い）"], ["夏の高温多雨が栽培に適している作物としてノートにあるものは。", "米"], ["秋（9月）に日本へ来て大雨などをもたらすものは。", "台風"], ["冬（12〜1月）に発達し、北西季節風をもたらす高気圧は。", "シベリア高気圧", 1], ["シベリア高気圧の性質は。", "寒冷・乾燥"], ["冬、日本海側に多くもたらされるものは。", "豪雪（雪）", 1], ["冬の北西季節風が日本海で得るものは。", "水蒸気"], ["冬、山をこえて太平洋側に吹き下りる乾いた風による現象を何というか。", "フェーン（現象）"], ["冬の太平洋側の天気の特徴は。", "乾燥"], ["春や秋に、偏西風に流されて日本を通過する高気圧は。", "移動性高気圧", 1]]}, {"title": "6. 日本の自然災害", "items": [["自動車やエアコンからの人工排熱や、地面がアスファルト・コンクリートでおおわれていることで都市の気温が高くなる現象は。", "ヒートアイランド現象", 1], ["ヒートアイランド現象によって強い上昇気流が発生して起こる、局地的な大雨は。", "ゲリラ豪雨"], ["大雨で下水の処理能力をこえ、水があふれ出す災害を何というか。", "内水氾濫", 1], ["ヒートアイランド現象・ゲリラ豪雨・内水氾濫など、都市で起こる災害をまとめて何というか。", "都市型災害", 1], ["地震の規模を表す値は。", "マグニチュード", 1], ["地震の揺れの大きさを表す値は。", "震度", 1], ["プレートの境界で発生する地震は。", "海溝型地震", 1], ["海溝型地震の特徴を2つ。", "規模が非常に大きい・津波が発生する可能性が高い"], ["海溝型地震の発生の周期は。", "数十年〜数百年"], ["過去の災害を伝えるために建てられた碑を何というか。", "災害伝承碑"], ["2011年3月11日の東北地方太平洋沖地震は、何型の地震か。", "海溝型地震"], ["内陸部の活断層がずれ動いて発生する地震は。", "直下型地震", 1], ["直下型地震で被害が甚大になる理由は。", "震源が近いから"], ["直下型地震の発生の周期は。", "数千年〜数万年"], ["1995年に起きた直下型地震は。", "兵庫県南部地震（阪神・淡路大震災）"], ["地震で、地盤の弱いところが崩れる現象は。", "液状化現象", 1], ["液状化現象が起こりやすい場所として、ノートにあげられている所を2つ。", "三角州・干拓地"], ["地震による津波の被害を受けやすいのはどこか。", "沿岸部"], ["地震のあとに起こる火災やライフラインの断絶などを何というか。", "二次災害", 1], ["ライフラインの例をノートから4つ以上。", "水道・電気・ガス・通信・交通"], ["山間部で起こる二次災害を2つ。", "土砂の崩壊・集落の孤立"], ["日本にある活火山の数は（ノートの数字）。", "111"], ["海溝に平行に火山が並ぶ線を何というか。", "火山前線（火山フロント）", 1], ["火山前線の下では、地下何kmで大量のマグマが生じるか。", "地下100〜150km"], ["火山の恵みを3つ（ノートから）。", "温泉・地熱発電・観光"]]}, {"title": "7. 時差の計算", "group": "計算・選択問題", "items": [{"q": "東京（東経135度）とロンドン（経度0度）の時差は何時間か。（サマータイムは考えない）", "choices": ["8時間", "9時間", "10時間", "12時間"], "a": "9時間", "note": "経度差135度 ÷ 15度 ＝ 9時間。東にある東京のほうが進んでいる。", "star": 1, "svg": ""}, {"q": "東京（東経135度）とアンカレジ（西経150度）の時差は何時間か。", "choices": ["15時間", "17時間", "19時間", "21時間"], "a": "19時間", "note": "東経と西経をまたぐときは足す。135度＋150度＝285度、285 ÷ 15 ＝ 19時間。", "star": 1, "svg": ""}, {"q": "東京（東経135度）が4月18日19時のとき、アンカレジ（西経150度）は何月何日何時か。", "choices": ["4月18日0時", "4月17日0時", "4月19日14時", "4月18日14時"], "a": "4月18日0時", "note": "時差19時間。西にあるアンカレジは東京より遅れているので、19時から19時間戻す。", "star": 1, "svg": ""}, {"q": "東京（東経135度）が1月1日9時のとき、ロンドン（経度0度）は何月何日何時か。", "choices": ["1月1日0時", "1月1日18時", "12月31日18時", "12月31日9時"], "a": "1月1日0時", "note": "時差9時間。ロンドンは東京より9時間遅れている。", "star": 0, "svg": ""}, {"q": "東京（東経135度）とロサンゼルス（西経120度）の時差は何時間か。", "choices": ["1時間", "15時間", "17時間", "19時間"], "a": "17時間", "note": "135度＋120度＝255度、255 ÷ 15 ＝ 17時間。", "star": 0, "svg": ""}, {"q": "東京（東経135度）が1月1日10時のとき、ロサンゼルス（西経120度）は何月何日何時か。", "choices": ["12月31日17時", "1月1日3時", "12月31日7時", "1月2日3時"], "a": "12月31日17時", "note": "時差17時間。10時から17時間戻すと、前の日の17時。", "star": 0, "svg": ""}, {"q": "ロンドン（経度0度）が12時のとき、東経30度の地点は何時か。", "choices": ["10時", "14時", "12時30分", "15時"], "a": "14時", "note": "30 ÷ 15 ＝ 2時間。東にあるので2時間進んでいる。", "star": 0, "svg": ""}, {"q": "経度差が1度のとき、時差は何分か。", "choices": ["1分", "4分", "15分", "24分"], "a": "4分", "note": "15度で1時間（60分）なので、1度では60 ÷ 15 ＝ 4分。", "star": 0, "svg": ""}]}, {"title": "8. 図法・地図の選択問題", "group": "計算・選択問題", "items": [{"q": "人口分布の図など、分布図に向いている図法はどれか。", "choices": ["モルワイデ図法", "メルカトル図法", "正距方位図法", "心射図法"], "a": "モルワイデ図法", "note": "分布図には面積が正しい正積図法（サンソン・モルワイデ・ホモロサイン）を使う。", "star": 1, "svg": ""}, {"q": "航海図に使われ、2点を結ぶ直線が等角航路になる図法はどれか。", "choices": ["メルカトル図法", "サンソン図法", "正距方位図法", "ホモロサイン図法"], "a": "メルカトル図法", "note": "正角図法（円筒図法）。", "star": 1, "svg": ""}, {"q": "航空図に使われ、図の中心からの方位と距離が正しい図法はどれか。", "choices": ["正距方位図法", "メルカトル図法", "モルワイデ図法", "サンソン図法"], "a": "正距方位図法", "note": "図の中心から任意の点への直線が大圏コース（最短コース）になる。", "star": 1, "svg": ""}, {"q": "正積図法でないものはどれか。", "choices": ["メルカトル図法", "サンソン図法", "モルワイデ図法", "ホモロサイン図法"], "a": "メルカトル図法", "note": "メルカトル図法は正角図法。高緯度ほど面積が大きく表される。", "star": 0, "svg": ""}, {"q": "低緯度をサンソン図法、高緯度をモルワイデ図法で描いた図法はどれか。", "choices": ["ホモロサイン図法", "メルカトル図法", "正距方位図法", "心射図法"], "a": "ホモロサイン図法", "note": "グード図法ともいう。40度44分で描き分ける。", "star": 0, "svg": ""}, {"q": "都道府県別の人口密度を、色の濃さで塗り分けて表すのに向いている地図はどれか。", "choices": ["階級区分図", "ドットマップ", "等値線図", "流線図"], "a": "階級区分図", "note": "人口密度のように計算した値（相対的な値）は階級区分図（コロプレスマップ）で表す。", "star": 1, "svg": ""}, {"q": "人の移動やものの流れを表すのに向いている地図はどれか。", "choices": ["流線図", "階級区分図", "等値線図", "メッシュマップ"], "a": "流線図", "note": "移動の量や向きを線の太さと矢印で表す。", "star": 0, "svg": ""}, {"q": "気温や降水量のように、同じ値の地点を線で結んで表すのに向いている地図はどれか。", "choices": ["等値線図", "ドットマップ", "階級区分図", "カルトグラム"], "a": "等値線図", "note": "絶対分布図の1つ。", "star": 0, "svg": ""}, {"q": "地震の規模を表すものはどれか。", "choices": ["マグニチュード", "震度", "震源", "活断層"], "a": "マグニチュード", "note": "揺れの大きさは震度。", "star": 0, "svg": ""}, {"q": "1995年の兵庫県南部地震と同じ型の地震の特徴はどれか。", "choices": ["内陸の活断層で起こり、震源が近く被害が甚大になる", "プレートの境界で起こり、津波が発生しやすい", "数十年〜数百年の周期で起こる", "冬の北西季節風によって起こる"], "a": "内陸の活断層で起こり、震源が近く被害が甚大になる", "note": "直下型地震。周期は数千年〜数万年。2011年の東北地方太平洋沖地震は海溝型地震。", "star": 1, "svg": ""}, {"q": "梅雨の原因となる高気圧の組み合わせはどれか。", "choices": ["オホーツク海高気圧と太平洋高気圧", "シベリア高気圧と太平洋高気圧", "シベリア高気圧とオホーツク海高気圧", "移動性高気圧とシベリア高気圧"], "a": "オホーツク海高気圧と太平洋高気圧", "note": "寒冷・湿潤なオホーツク海高気圧と、温暖・湿潤な太平洋高気圧の間に前線ができる。", "star": 0, "svg": ""}]}], "menu": "", "migrations": []};
+const KEY = "drill:" + DRILL.id;
+const app = document.getElementById("app");
+
+let marks = {};                     // 問題番号 → いまの ○×（"ok" / "ng"）
+try { marks = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { marks = {}; }
+// 一度でも×をつけた問題（○に直しても消えない）。「間違えた問題」「間違えた単語集」はこれで集める
+let ever = {};
+try { ever = JSON.parse(localStorage.getItem(KEY + ":ever") || "{}") || {}; } catch (e) { ever = {}; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ":ever", JSON.stringify(ever)); } catch (e) {}
+}
+// 単語を統合して問題番号が変わったら、前の記録を新しい番号に付け替える（migrations[i] は版 i → i+1、null は消えた問題）
+{
+  const MIG = DRILL.migrations || [];
+  let ver = null;
+  try { ver = localStorage.getItem(KEY + ":ver"); } catch (e) {}
+  // 版の記録がないのは、付け替えを入れる前から使っている人（記録あり）か、はじめての人（記録なし）
+  ver = ver === null ? (Object.keys(marks).length || Object.keys(ever).length ? 0 : MIG.length) : Number(ver);
+  const moved = ver < MIG.length;
+  for (; ver < MIG.length; ver++) {
+    const map = MIG[ver], m2 = {}, e2 = {};
+    for (const [n, v] of Object.entries(marks)) {
+      const t = n in map ? map[n] : n;
+      if (t !== null) m2[t] = m2[t] === "ng" ? "ng" : v;
+    }
+    for (const n of Object.keys(ever)) {
+      const t = n in map ? map[n] : n;
+      if (t !== null) e2[t] = 1;
+    }
+    marks = m2; ever = e2;
+  }
+  if (moved) save();
+  try { localStorage.setItem(KEY + ":ver", String(MIG.length)); } catch (e) {}
+}
+// 以前の記録で×になっている問題も「一度でも×」に引き継いで保存しておく
+if (Object.entries(marks).some(([n, v]) => v === "ng" && !ever[n])) {
+  for (const [n, v] of Object.entries(marks)) if (v === "ng") ever[n] = 1;
+  save();
+}
+function setMark(it, v) {            // ○×を記録する。×なら「一度でも×」にも入れる（今回はじめて入れたかを返す）
+  const added = v === "ng" && !ever[it.n];
+  marks[it.n] = v; quiz.got[it.n] = v;
+  if (v === "ng") ever[it.n] = 1;
+  save();
+  return added;
+}
+const everWrong = it => !!ever[it.n];
+
+const items = [];
+// 一問一答は配列 [問題, 答え, 重要, 単語番号, ヒント]、図つきの選択問題は辞書 {q, a, choices, svg, note, star}
+DRILL.sections.forEach((s, si) => s.items.forEach(x => {
+  const mc = !Array.isArray(x);
+  const [q, a, imp, w, hint, acc] = mc ? [x.q, x.a, x.star] : x;
+  items.push({ n: items.length + 1, si, q, a, star: !!imp, group: s.group || "", w: w ?? null, hint: hint || "",
+    choices: mc ? x.choices : null, svg: mc ? x.svg || "" : "", note: mc ? x.note || "" : "",
+    accept: mc ? null : acc || null });   // accept があればタイピングで答える（EA の日英）
+}));
+// 単語集のページ（vocab あり）は、×をつけた問題を単語ごとにまとめて「間違えた単語集」にする
+const VOCAB = DRILL.vocab || [];
+const wrongWords = () => [...new Set(items.filter(it => it.w !== null && everWrong(it)).map(it => it.w))].sort((a, b) => a - b);
+const groups = [...new Set(DRILL.sections.map(s => s.group).filter(Boolean))];
+const groupNote = g => (DRILL.group_notes || {})[g] || "";
+
+function fig(svg) {                 // svg はビルド時に作った図（外部入力ではない）
+  const d = document.createElement("div");
+  d.className = "fig";
+  d.innerHTML = svg;
+  return d;
+}
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const count = (list, v) => list.filter(it => v === "todo" ? !marks[it.n] : marks[it.n] === v).length;
+/* タイピングの採点：大文字小文字・句読点・「~」は無視、ハイフンとスラッシュは空白と同じ */
+const norm = s => s.toLowerCase().replace(/[‐‑–—−]/g, "-").replace(/[-/]/g, " ")
+  .replace(/[~〜….,!?'"’“”()]/g, "").replace(/\s+/g, " ").trim();
+const noArticle = s => s.replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim();
+function grade(input, it) {
+  const n = norm(input), accs = it.accept.map(norm);
+  if (accs.includes(n)) return { ok: true };
+  // 冠詞の有無は大目に見る（ただし the like → like のように1語になってしまうものは除く）
+  if (accs.some(t => noArticle(t).includes(" ") && noArticle(t) === noArticle(n))) return { ok: true };
+  return { ok: false };
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function meter(list) {
+  const ok = count(list, "ok") / list.length * 100, ng = count(list, "ng") / list.length * 100;
+  return el("div", { class: "meter", "aria-hidden": "true" },
+    el("i", { class: "m-ok", style: `width:${ok}%` }), el("i", { class: "m-ng", style: `width:${ng}%` }));
+}
+function daysLeft() {
+  if (!DRILL.exam_date) return null;                           // 試験日が未定
+  const now = new Date(Date.now() + 9 * 3600e3);              // 日本時間
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const [y, m, d] = DRILL.exam_date.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - today) / 864e5);
+}
+const backBar = extra => el("div", { class: "top" },
+  el("button", { class: "back", type: "button", onclick: home }, "← メニュー"), extra || null);
+function show(...nodes) { app.replaceChildren(...nodes); window.scrollTo(0, 0); }
+
+/* ── メニュー ───────────────────────────── */
+let confirmReset = false;
+function home() {
+  quiz = null;
+  const ok = count(items, "ok"), ng = count(items, "ng"), todo = count(items, "todo");
+  const everNg = items.filter(everWrong).length;
+  const stars = items.filter(it => it.star);
+  const dl = daysLeft();
+  const title = el("h1", null);
+  DRILL.title.split(/\s+/).forEach((p, i) => { if (i) title.append(" "); title.append(el("span", { class: "seg" }, p)); });
+  const mode = (label, sub, onclick, opts = {}) =>
+    el("button", { class: "mode" + (opts.primary ? " primary" : "") + (opts.wide ? " wide" : "") + (opts.cls ? " " + opts.cls : ""), type: "button", disabled: !!opts.disabled, onclick },
+      el("span", { class: "label" }, label), el("span", { class: "sub" }, sub));
+
+  show(
+    el("header", null,
+      el("div", { class: "eyebrow" }, DRILL.course), title,
+      el("div", { class: "exam" },
+        el("span", null, "試験 ", el("strong", null, DRILL.exam)),
+        dl === null ? null : el("span", { class: "days" }, dl > 0 ? `あと${dl}日` : dl === 0 ? "今日が試験" : "試験は終了"),
+        el("span", null, `全${items.length}問`))),
+    el("div", { class: "progress" },
+      el("div", { class: "stats" },
+        el("span", { class: "s-ok" }, "○ ", el("b", null, ok)),
+        el("span", { class: "s-ng" }, "× ", el("b", null, ng)),
+        el("span", { class: "s-todo" }, "未回答 ", el("b", null, todo))),
+      meter(items)),
+    DRILL.menu === "simple" ? simpleModes(mode, everNg) : el("div", { class: "modes" + (VOCAB.length ? " vocab" : "") },
+      mode("単元別", `${DRILL.sections.length}単元から選ぶ`, units, { primary: true }),
+      mode("単元横断ランダム", `全${items.length}問をまぜて出題`, () => start("単元横断ランダム", shuffle(items))),
+      VOCAB.length
+        ? mode("間違えた単語集", wrongWords().length ? `${wrongWords().length}語・一度でも×をつけた単語` : "まだありません（一度でも×をつけた単語がここにたまる）", wrongList, { disabled: !wrongWords().length, wide: true, cls: "wrong" })
+        : mode("間違えた問題", everNg ? `一度でも×をつけた ${everNg}問` : "まだありません",
+            () => start("間違えた問題の復習", shuffle(items.filter(everWrong))), { disabled: !everNg }),
+      mode("★ 重要問題", `${stars.length}問`, () => start("★ 重要問題", shuffle(stars))),
+      mode("未回答だけ", todo ? `残り ${todo}問` : "全部解きました",
+        () => start("まだ解いていない問題", shuffle(items.filter(it => !marks[it.n]))), { disabled: !todo }),
+      mode("まとめ一覧", "答えつきで見直す", sheet),
+      groups.map(g => {
+        const list = items.filter(it => it.group === g);
+        return mode(g, `${list.length}問${groupNote(g) ? "・" + groupNote(g) : ""}`, () => start(g, shuffle(list)), { wide: true });
+      })),
+    el("div", { class: "under" },
+      el("details", null, el("summary", null, "使い方"),
+        el("p", null, DRILL.menu === "simple" ? "1問ずつ、ランダムな順番で出ます。4つの中から選ぶと、すぐに○×がつきます。一度でも×になった問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。" : "1問ずつ、ランダムな順番で問題が出ます。「単元横断ランダム」は全単元の問題をまぜて出します（単元ごとに順番どおり解きたいときは「単元別」で「順番に出す」）。答えを考えてから「答えを見る」を押し、合っていたら ○、まちがえたら × を押すと次へ進みます。一度でも×をつけた問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。")),
+      confirmReset
+        ? el("div", { class: "confirm" }, "○×の記録をすべて消しますか？",
+            el("button", { class: "chip", type: "button", onclick: () => { marks = {}; ever = {}; save(); confirmReset = false; home(); } }, "消す"),
+            el("button", { class: "chip", type: "button", onclick: () => { confirmReset = false; home(); } }, "やめる"))
+        : el("button", { class: "link", type: "button", disabled: ok + ng === 0, onclick: () => { confirmReset = true; home(); } }, "記録を消す")),
+    el("footer", null, el("div", null, `出典: ${DRILL.source}`), el("div", null, `更新: ${DRILL.updated}`)));
+}
+
+// すっきりメニュー（DRILL.menu が "simple"）：グループのボタンと「間違えた問題」だけを大きく並べる
+function simpleModes(mode, everNg) {
+  return el("div", { class: "modes simple" },
+    groups.map(g => {
+      const list = items.filter(it => it.group === g);
+      return mode(g, `${list.length}問${groupNote(g) ? "・" + groupNote(g) : ""}`, () => start(g, shuffle(list)), { wide: true });
+    }),
+    mode("間違えた問題", everNg ? `一度でも×をつけた ${everNg}問` : "まだありません（一度でも×をつけた問題がここにたまる）",
+      () => start("間違えた問題の復習", shuffle(items.filter(everWrong))), { disabled: !everNg, wide: true, cls: "wrong" }));
+}
+
+/* ── 単元を選ぶ ─────────────────────────── */
+// 単元別の出題順はランダムが標準。「順番に出す」を選んだらこの端末に覚えておく
+let unitRandom = true;
+try { unitRandom = localStorage.getItem(KEY + ":random") !== "0"; } catch (e) {}
+function setUnitRandom(v) {
+  unitRandom = v;
+  try { localStorage.setItem(KEY + ":random", v ? "1" : "0"); } catch (e) {}
+  units();
+}
+function units() {
+  show(backBar(), el("h2", null, "単元を選ぶ"),
+    el("div", { class: "filters", role: "group", "aria-label": "出題順" },
+      el("button", { class: "chip", type: "button", "aria-pressed": String(unitRandom), onclick: () => setUnitRandom(true) }, "ランダムに出す"),
+      el("button", { class: "chip", type: "button", "aria-pressed": String(!unitRandom), onclick: () => setUnitRandom(false) }, "順番に出す")),
+    el("div", { class: "choices" }, DRILL.sections.map((s, si) => {
+      const list = items.filter(it => it.si === si);
+      const head = s.group && s.group !== (DRILL.sections[si - 1] || {}).group
+        ? el("h3", { class: "ghead" }, s.group) : null;
+      return [head, el("button", { class: "choice", type: "button",
+        onclick: () => unitRandom ? start(s.title, shuffle(list)) : start(`${s.title}（順番）`, list) },
+        el("span", { class: "c-title" }, s.title),
+        el("span", { class: "c-meta" }, `○ ${count(list, "ok")} / ${list.length}問`),
+        meter(list))];
+    })));
+}
+
+/* ── 1問ずつ解く ────────────────────────── */
+let quiz = null;
+function start(name, list) {
+  if (!list.length) return home();
+  quiz = { name, list, i: 0, open: false, got: {}, order: {}, picked: null };
+  card();
+}
+function card() {
+  const { name, list, i } = quiz, it = list[i], mk = marks[it.n];
+  // 同じ問題を表示し直すとき（選択肢・ヒント・答えを見る）はスクロール位置を保つ
+  const same = quiz.shown === i, y = window.scrollY;
+  const body = [
+    el("div", { class: "meta" },
+      el("span", null, `No.${it.n}`),
+      it.star ? el("span", { class: "badge b-star" }, "★重要") : null,
+      quiz.picked || quiz.typed ? null : mk === "ng" ? el("span", { class: "badge b-ng" }, "前回 ×") : mk === "ok" ? el("span", { class: "badge b-ok" }, "前回 ○") : null,
+      el("span", null, DRILL.sections[it.si].title)),
+    el("div", { class: "qtext" }, it.q),
+  ];
+  if (it.choices) {
+    // 地図の A〜D はそのままの順、それ以外の選択肢は毎回並べかえる
+    if (!quiz.order[i]) quiz.order[i] = it.choices.every(c => c.length === 1) ? it.choices.slice() : shuffle(it.choices);
+    const picked = quiz.picked, letters = it.choices.every(c => c.length === 1);   // 地図の A〜D には番号を付けない
+    body.push(fig(it.svg),
+      el("div", { class: "opts" }, quiz.order[i].map((c, k) =>
+        el("button", { class: "opt" + (picked ? (c === it.a ? " right" : c === picked ? " wrong" : "") : ""),
+          type: "button", disabled: !!picked, onclick: () => pick(c) }, letters ? c : `${k + 1}. ${c}`))));
+    if (picked) body.push(
+      el("div", { class: "answer" }, (picked === it.a ? "○ 正解　" : "× 正解は ") + it.a),
+      it.note ? el("div", { class: "note" }, it.note) : null,
+      el("button", { class: "btn main", type: "button", id: "next", onclick: () => go(1) }, i + 1 < list.length ? "次の問題へ" : "結果を見る"));
+  } else if (it.accept) {
+    // 日英のタイピング：入力して「答え合わせ」→ ○か×と、単語集の表記を表示
+    const t = quiz.typed, [word, memo] = it.a.split("　［");
+    const input = el("input", { class: "type" + (t ? (t.ok ? " ok" : " ng") : ""), id: "answer", type: "text",
+      autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", lang: "en", enterkeyhint: "done",
+      "aria-label": "英語で答える", placeholder: "英語で入力", disabled: !!t });
+    input.value = t ? t.value : quiz.draft || "";
+    body.push(input);
+    if (!t) {
+      if (it.hint) body.push(quiz.hint
+        ? el("div", { class: "hint" }, it.hint)
+        : el("button", { class: "hintbtn", type: "button", onclick: () => { quiz.draft = input.value; quiz.hint = true; card(); } }, "ヒントを表示"));
+      body.push(el("div", { class: "typebtns" },
+        el("button", { class: "btn main", type: "button", onclick: () => typeCheck(false) }, "答え合わせ"),
+        el("button", { class: "btn", type: "button", onclick: () => typeCheck(true) }, "わからない")));
+    } else {
+      body.push(el("div", { class: "verdict " + (t.ok ? "ok" : "ng") },
+          el("div", { class: "vmark" }, t.ok ? "○" : "×"), el("div", { class: "vword" }, word)),
+        memo ? el("div", { class: "note" }, memo.replace(/］$/, "")) : null,
+        el("button", { class: "btn main", type: "button", id: "next", onclick: () => go(1) }, i + 1 < list.length ? "次の問題へ" : "結果を見る"),
+        !t.ok && !t.giveUp ? el("button", { class: "link", type: "button", onclick: typeOverride }, "これも正解にする（自分で判定）") : null);
+    }
+  } else if (quiz.open) {
+    body.push(el("div", { class: "answer" }, it.a),
+      el("div", { class: "judge" },
+        el("button", { class: "j-ok", type: "button", onclick: () => judge("ok") }, "○ 合ってた"),
+        el("button", { class: "j-ng", type: "button", onclick: () => judge("ng") }, "× まちがえた")));
+  } else {
+    if (it.hint) body.push(quiz.hint
+      ? el("div", { class: "hint" }, it.hint)
+      : el("button", { class: "hintbtn", type: "button", onclick: () => { quiz.hint = true; card(); } }, "ヒントを表示"));
+    body.push(el("button", { class: "reveal", type: "button", id: "reveal", onclick: () => { quiz.open = true; card(); } }, "答えを見る"));
+  }
+  show(
+    backBar(el("span", { class: "count" }, `${i + 1} / ${list.length}`)),
+    el("div", { class: "bar", "aria-hidden": "true" }, el("i", { style: `width:${(i / list.length) * 100}%` })),
+    el("div", { class: "where" }, name),
+    el("div", { class: "card" }, body),
+    el("div", { class: "nav" },
+      el("button", { type: "button", disabled: i === 0, onclick: () => go(-1) }, "← 前の問題"),
+      el("button", { type: "button", onclick: () => go(1) }, i + 1 < list.length ? "とばす →" : "おわる →")),
+    el("div", { class: "keys" }, it.choices ? "キーボード: 1〜4＝選ぶ　Enter＝次へ"
+      : it.accept ? "キーボード: Enter＝答え合わせ／次へ" : "キーボード: スペース＝答えを見る　1＝○　2＝×"));
+  if (it.accept && !quiz.typed) {
+    const inp = document.getElementById("answer");
+    inp.focus({ preventScroll: true });
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+  quiz.shown = i;
+  if (same) {
+    window.scrollTo(0, y);
+    // 選んだあとの「次の問題へ」が画面の下に隠れていれば、そこまでだけ動かす
+    const next = document.getElementById("next");
+    if (next) next.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+function typeCheck(giveUp) {
+  const it = quiz.list[quiz.i], value = document.getElementById("answer").value;
+  if (!giveUp && !norm(value)) return;
+  const r = giveUp ? { ok: false, giveUp: true } : grade(value, it);
+  quiz.typed = { value, ...r };
+  quiz.typed.added = setMark(it, r.ok ? "ok" : "ng");
+  card();
+}
+function typeOverride() {
+  const it = quiz.list[quiz.i];
+  quiz.typed.ok = true;
+  // 自分で正解にしたときは、この答えで入った「一度でも×」を取り消す
+  if (quiz.typed.added) delete ever[it.n];
+  setMark(it, "ok");
+  card();
+}
+function pick(c) {
+  const it = quiz.list[quiz.i];
+  quiz.picked = c;
+  setMark(it, c === it.a ? "ok" : "ng");
+  card();
+}
+function judge(v) {
+  setMark(quiz.list[quiz.i], v);
+  go(1);
+}
+function go(d) {
+  quiz.i = Math.max(0, quiz.i + d); quiz.open = false; quiz.hint = false; quiz.picked = null; quiz.typed = null; quiz.draft = "";
+  if (quiz.i >= quiz.list.length) return result();
+  card();
+}
+document.addEventListener("keydown", e => {
+  if (!quiz || e.altKey || e.ctrlKey || e.metaKey) return;
+  const cur = quiz.list[quiz.i];
+  if (cur && cur.accept) {            // タイピング：Enter で答え合わせ、答えたあとは Enter で次へ
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (!quiz.typed) { if (e.target.id === "answer") typeCheck(false); }
+    else go(1);
+    return;
+  }
+  if (cur && cur.choices) {           // 選択問題：1〜4で選ぶ、選んだあとは Enter／スペースで次へ
+    if (!quiz.picked && /^[1-9]$/.test(e.key) && quiz.order[quiz.i][+e.key - 1]) pick(quiz.order[quiz.i][+e.key - 1]);
+    else if (quiz.picked && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(1); }
+    return;
+  }
+  if (e.key === " " && !quiz.open) { e.preventDefault(); quiz.open = true; card(); }
+  else if (quiz.open && e.key === "1") judge("ok");
+  else if (quiz.open && e.key === "2") judge("ng");
+});
+
+/* ── 結果 ──────────────────────────────── */
+function result() {
+  const { name, list, got } = quiz;
+  quiz = null;
+  const ok = list.filter(it => got[it.n] === "ok").length;
+  const wrong = list.filter(it => got[it.n] === "ng");
+  const skipped = list.length - ok - wrong.length;
+  show(backBar(),
+    el("div", { class: "result" },
+      el("div", null, name),
+      el("div", { class: "big" }, `${ok} / ${list.length}`),
+      el("div", { class: "stats" },
+        el("span", { class: "s-ok" }, "○ ", el("b", null, ok)),
+        el("span", { class: "s-ng" }, "× ", el("b", null, wrong.length)),
+        skipped ? el("span", { class: "s-todo" }, "とばした ", el("b", null, skipped)) : null),
+      el("div", { class: "actions" },
+        wrong.length ? el("button", { class: "btn main", type: "button", onclick: () => start(`${name}（×の解き直し）`, wrong) }, `× の ${wrong.length}問をもう一度`) : null,
+        el("button", { class: wrong.length ? "btn" : "btn main", type: "button", onclick: () => start(name, list) }, "同じ問題をもう一度"),
+        el("button", { class: "btn", type: "button", onclick: home }, "メニューに戻る"))));
+}
+
+/* ── 間違えた単語集（単語集のページだけ） ── */
+function wrongList() {
+  const ids = wrongWords();
+  if (!ids.length) return home();
+  const inWrong = it => it.w !== null && ids.includes(it.w);
+  const drill = g => items.filter(it => it.group === g && inWrong(it));
+  show(backBar(el("span", { class: "count" }, `${ids.length}語`)),
+    el("h2", null, "間違えた単語集"),
+    el("p", { class: "count", style: "margin:0" }, "どこかのモードで一度でも×をつけた単語です。あとで○になっても、このリストに残ります（「今は○」の印が付きます）。"),
+    el("div", { class: "actions" },
+      groups.filter(g => drill(g).length).map((g, i) =>
+        el("button", { class: i ? "btn" : "btn main", type: "button", onclick: () => start(`間違えた単語（${g}）`, shuffle(drill(g))) },
+          `${g}で解き直す（${drill(g).length}問）`))),
+    el("ol", { class: "rows" }, ids.map(id => {
+      const v = VOCAB[id];
+      const still = items.some(it => it.w === id && marks[it.n] === "ng");
+      return el("li", { class: still ? "ng" : "ok" },
+        el("span", { class: "no" }, `${id + 1}`),
+        el("div", { class: "qa" },
+          el("div", { class: "q" }, `${v.en}（${v.pos}）`, still ? null : el("span", { class: "badge b-ok", style: "margin-left:8px" }, "今は○")),
+          el("div", { class: "a" }, v.ja)));
+    })));
+}
+
+/* ── まとめ一覧 ─────────────────────────── */
+const view = { unit: -1, hide: false, star: false, ng: false };
+function sheet() {
+  const chip = (label, on, fn) => el("button", { class: "chip", type: "button", "aria-pressed": String(on), onclick: () => { fn(); sheet(); } }, label);
+  const groups = DRILL.sections.map((s, si) => {
+    if (view.unit !== -1 && view.unit !== si) return null;
+    const list = items.filter(it => it.si === si && (!view.star || it.star) && (!view.ng || everWrong(it)));
+    if (!list.length) return null;
+    return el("section", null, el("h3", null, s.title),
+      el("ol", { class: "rows" }, list.map(it => {
+        const a = el("div", { class: "a" + (view.hide ? " hide" : "") }, it.choices && it.note ? `${it.a}　${it.note}` : it.a);
+        if (view.hide) a.addEventListener("click", () => a.classList.toggle("hide"));
+        return el("li", { class: marks[it.n] || "" },
+          el("span", { class: "no" }, it.star ? el("span", { class: "st" }, "★") : null, it.n),
+          el("div", { class: "qa" }, el("div", { class: "q" }, it.q), it.svg ? fig(it.svg) : null, a));
+      })));
+  }).filter(Boolean);
+  const y = window.scrollY;
+  show(backBar(), el("h2", null, "まとめ一覧"),
+    el("div", { class: "filters" },
+      chip("全単元", view.unit === -1, () => view.unit = -1),
+      DRILL.sections.map((s, si) => chip(`単元${si + 1}`, view.unit === si, () => view.unit = si))),
+    el("div", { class: "filters" },
+      chip("★だけ", view.star, () => view.star = !view.star),
+      chip("一度でも×", view.ng, () => view.ng = !view.ng),
+      chip("答えをかくす", view.hide, () => view.hide = !view.hide)),
+    view.hide ? el("p", { class: "count", style: "margin:0" }, "かくした答えは、タップすると表示されます。") : null,
+    groups.length ? el("div", { class: "sheet" }, groups) : el("p", { class: "empty" }, "あてはまる問題はありません。"));
+  window.scrollTo(0, y);
+}
+
+home();
+</script>

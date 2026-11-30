@@ -44,7 +44,7 @@
 - `tools/make_drill.py` … 一問一答ドリルの JSON（`drills/<教科>/*.json`）から問題編・解答編の PDF を作る（`python3 tools/make_drill.py <json>`。Chromium と Noto Sans CJK JP が必要）
 - `TODO.md` … 残作業
 
-教科フォルダ名: ea / kobun / chiri / math-beta / chem / gendaibun / eb / rekishi / math-alpha / kanbun
+教科フォルダ名: ea / kobun / chiri / math-beta / chem / gendaibun / eb / rekishi / math-alpha / kanbun / hoken（期末から）
 
 ## 対策ボード（claude.ai アーティファクト）
 
@@ -78,6 +78,18 @@
 | 古文 | https://claude.ai/artifact/1s6zmcm1JivHFLvxzV1Fzj |
 | EA | https://claude.ai/artifact/MzPrcQJPLkEKqTse7HPzWT |
 | 現代文 | https://claude.ai/artifact/2ocQqFM8RZita8x7Gv2xDW |
+
+### 期末（二学期期末テスト）
+
+- 期末のドリルは `drills/<教科>/final/*.json` に置く。build_share.py が `share/<教科>-final.html`（page id `<教科>-final`）を作る。中間のページ・○×の記録とは別
+- 期末の教科と試験日程は `data/final.json`。日程が決まったら各教科の `exam` を書いて build_share.py を実行し、再公開する（未定のあいだは「試験 日程未定」と出て、残り日数は出ない）
+- 保健（`hoken`）は期末からの教科
+
+| 教科 | URL |
+|---|---|
+| 歴史（No.20〜24） | https://claude.ai/artifact/V31MT6ygrB7JVRriyvBEnh |
+| 地理（地図・日本の地形と自然災害） | https://claude.ai/artifact/RNGfVyas8exX3qoGFeDzrq |
+| 保健 | https://claude.ai/artifact/1qhB7k6Rd6prm7J7prs1pQ |
 
 個人用ページ（クラスには共有しない・非公開のまま）: `drills/<教科>/private/*.json` を build_share.py が1ファイル1ページで `share/<page_id>.html` にする。単語集の一部を抜き出すときは units の代わりに `"from"`（元の単語集）と `"pick"`（英語の見出しの一覧）を書く
 
