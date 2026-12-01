@@ -87,9 +87,10 @@
 
 | 教科 | URL |
 |---|---|
-| 歴史（No.20〜24） | https://claude.ai/artifact/V31MT6ygrB7JVRriyvBEnh |
+| 歴史（No.20〜25） | https://claude.ai/artifact/V31MT6ygrB7JVRriyvBEnh |
 | 地理（地図・日本の地形と自然災害） | https://claude.ai/artifact/RNGfVyas8exX3qoGFeDzrq |
 | 保健 | https://claude.ai/artifact/1qhB7k6Rd6prm7J7prs1pQ |
+| EA（Winds of Change・Japan 1945 の単語） | https://claude.ai/artifact/RS1Zsjwo7Yt3A75S1T3HM6 |
 
 個人用ページ（クラスには共有しない・非公開のまま）: `drills/<教科>/private/*.json` を build_share.py が1ファイル1ページで `share/<page_id>.html` にする。単語集の一部を抜き出すときは units の代わりに `"from"`（元の単語集）と `"pick"`（英語の見出しの一覧）を書く
 

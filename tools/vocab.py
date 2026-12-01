@@ -42,6 +42,8 @@ OVERRIDES = {
     "either-or / either/or": ["either-or", "either/or"],
     "post-": ["post-", "post"],
     "GI": ["GI", "G.I."],
+    "-scarred": ["-scarred", "scarred"],
+    "the globe": ["the globe", "globe"],
 }
 
 
