@@ -245,7 +245,7 @@ const items = [];
 // 一問一答は配列 [問題, 答え, 重要, 単語番号, ヒント]、図つきの選択問題は辞書 {q, a, choices, svg, note, star}
 DRILL.sections.forEach((s, si) => s.items.forEach(x => {
   const mc = !Array.isArray(x);
-  const [q, a, imp, w, hint, acc] = mc ? [x.q, x.a, x.star] : x;
+  const [q, a, imp, w, hint, acc] = mc ? [x.q, x.a, x.star, x.w ?? null] : x;
   items.push({ n: items.length + 1, si, q, a, star: !!imp, group: s.group || "", w: w ?? null, hint: hint || "",
     choices: mc ? x.choices : null, svg: mc ? x.svg || "" : "", note: mc ? x.note || "" : "",
     accept: mc ? null : acc || null });   // accept があればタイピングで答える（EA の日英）

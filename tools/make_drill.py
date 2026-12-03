@@ -19,6 +19,7 @@ import subprocess
 import sys
 
 import cards
+import choices
 import figures
 import vocab
 
@@ -161,6 +162,7 @@ def main():
         data = vocab.expand(data)
     elif data.get("kind") == "cards":  # 用語カードは意味→語・語→意味の4択に展開する
         data = cards.expand(data)
+    data = choices.convert(data)  # "choice": true なら一問一答を4択にする
     stem = src.with_suffix("")
     for answers, suffix in ((False, "mondai"), (True, "kaitou")):
         doc, n = render(data, answers)

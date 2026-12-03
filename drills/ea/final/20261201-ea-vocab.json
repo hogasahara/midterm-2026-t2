@@ -1,5 +1,8 @@
 {
   "kind": "vocab",
+  "choice": true,
+  "choice_note": "choice: true で英日と空欄補充を4択にする（tools/vocab.py。誤りの選択肢はほかの単語から、意味が重なる単語は除く）。日英はタイピングのまま",
+  "group_notes": {"英日": "英語 → 日本語（4択）", "空欄補充": "例文の（ ）に入る語（4択）"},
   "title": "EA単語ドリル　Winds of Change・Japan 1945",
   "subject": "English A",
   "exam": "日程未定",

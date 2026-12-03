@@ -10,6 +10,8 @@ make_drill.py（PDF）と build_share.py（共有ページ）の両方から使�
 各問題は [問題, 答え, 重要, 単語番号, ヒント, (日英だけ)タイピングの正解]。単語番号で「間違えた単語集」をまとめる。
 日英はページでタイピングして答え、variants() の言い方のどれかに合えば ○（ページの JS で採点）。
 日英・空欄補充の頭文字はヒントとして別に持ち、ページでは「ヒントを表示」で出す（PDFには載せない）。
+単語集に "choice": true があると、英日と空欄補充を4択の選択問題（辞書 {q, choices, a, note, star, w}）にする。
+誤りの選択肢はほかの単語の意味・語形から選ぶ（品詞・語尾がそろうものを優先、意味が重なる単語は使わない）。日英はタイピングのまま。
 
 単語を別の単語に統合して消したときは "merged" に記録する（{"unit", "index": 統合前の単元内の位置, "into": 統合先の英語, "row": 消した行}）。
 共有ページの○×は問題の通し番号で保存されているので、versions() と wid_map() で古い番号を新しい番号に付け替える。
@@ -21,6 +23,7 @@ make_drill.py（PDF）と build_share.py（共有ページ）の両方から使�
 import itertools
 import json
 import pathlib
+import random
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -95,10 +98,85 @@ def initial(text):
     return "頭文字：" + next((c for c in text if c.isalpha()), "")
 
 
+def senses(ja):
+    """意味の一覧（「大部分」「手に入れる、獲得する」→ 語義ごと）。かっこの補足は除く。"""
+    ja = re.sub(r"（[^）]*）", "", ja)
+    return {x.strip() for x in re.split(r"[、／,]", ja) if x.strip()}
+
+
+# 訳語は違っても意味がほぼ同じで、選択肢に並べると正解が2つになる組
+SYNONYMS = [{"gain", "obtain"}, {"trigger", "awake"}]
+
+
+def overlap(ja1, ja2, en1="", en2=""):
+    """意味が重なる（同じ語義をふくむ）単語どうしは、選択肢にすると正解が2つになるので使わない。"""
+    if any({en1, en2} <= pair for pair in SYNONYMS):
+        return True
+    a, b = senses(ja1), senses(ja2)
+    return any(x == y or (min(len(x), len(y)) >= 2 and (x in y or y in x)) for x in a for y in b)
+
+
+def ending(w):
+    w = w.lower()
+    for suf in ("ing", "ed", "ly", "s"):
+        if w.endswith(suf):
+            return suf
+    return ""
+
+
+def match_case(cand, at_start, cand_en):
+    """文頭の空欄（Likewise など）なら選択肢も大文字で始め、そうでなければ小文字にする（固有の語は除く）。"""
+    if at_start:
+        return cand[:1].upper() + cand[1:]
+    if cand[:1].isupper() and not cand_en[:1].isupper():
+        return cand[:1].lower() + cand[1:]
+    return cand
+
+
+def pick(rng, scored, n=3):
+    """[(候補, 点数)] から点数の高い順（同点はゆらす）に、重ならない n 個を選ぶ。"""
+    ranked = sorted(scored, key=lambda x: -(x[1] + rng.random() * 1.5))
+    out = []
+    for c, _ in ranked:
+        if c not in out:
+            out.append(c)
+        if len(out) == n:
+            break
+    return out
+
+
+def mc_english_japanese(ws, wid, rng):
+    _, unit, (en, pos, ja, *_rest) = ws[wid]
+    scored = []
+    for w2, u2, (en2, pos2, ja2, *_r) in ws:
+        if w2 == wid or overlap(ja, ja2, en, en2):
+            continue
+        sc = (3 if pos2 == pos else 0) + (1 if u2 == unit else 0)
+        sc -= 2 * abs(len(ja) - len(ja2)) / max(len(ja), len(ja2))
+        scored.append((ja2, sc))
+    return pick(rng, scored)
+
+
+def mc_blank(ws, wid, rng):
+    _, unit, (en, pos, ja, _n, _s, sent, _sj, ans) = ws[wid]
+    at_start = sent.startswith("{}")
+    nwords = len(ans.split())
+    scored = []
+    for w2, u2, (en2, pos2, ja2, _n2, _s2, sent2, _sj2, ans2) in ws:
+        if w2 == wid or not sent2 or overlap(ja, ja2, en, en2) or ans2.lower() == ans.lower():
+            continue
+        sc = (3 if pos2 == pos else 0) + (2 if ending(ans2) == ending(ans) else 0)
+        sc += 2 if len(ans2.split()) == nwords else -2
+        sc += 1 if u2 == unit else 0
+        scored.append((match_case(ans2, at_start, en2), sc))
+    return pick(rng, scored)
+
+
 def expand(data):
     """単語集を、sections を持つ一問一答ドリルに変換する。"""
     data = resolve(data)
     ws = words(data)
+    choice = data.get("choice")
     sections = []
     for mode in MODES:
         for u in data["units"]:
@@ -107,12 +185,22 @@ def expand(data):
                 if unit != u["unit"]:
                     continue
                 memo = f"　［{note}］" if note else ""
-                if mode == "英日":
+                rng = random.Random(f"{data['title']}|{mode}|{en}")
+                if mode == "英日" and choice:
+                    cs = [ja] + mc_english_japanese(ws, wid, rng)
+                    rng.shuffle(cs)
+                    items.append({"q": f"{en}（{pos}）" if pos else en, "choices": cs, "a": ja, "note": note, "star": star, "w": wid})
+                elif mode == "英日":
                     items.append([f"{en}（{pos}）", ja + memo, star, wid])
                 elif mode == "日英":
                     # 6番目はタイピングで正解とする言い方（タイピングしない項目は None）
                     accept = None if en in TYPING_SKIP else variants(en)
                     items.append([f"{ja}（{pos}）", en + memo, star, wid, initial(en), accept])
+                elif sent and choice:
+                    q = sent.replace("{}", BLANK) + "\n" + sent_ja
+                    cs = [ans] + mc_blank(ws, wid, rng)
+                    rng.shuffle(cs)
+                    items.append({"q": q, "choices": cs, "a": ans, "note": f"{en}：{ja}", "star": star, "w": wid})
                 elif sent:
                     q = sent.replace("{}", BLANK) + "\n" + sent_ja
                     a = ans if ans.lower() == en.lower() else f"{ans}（{en}）"

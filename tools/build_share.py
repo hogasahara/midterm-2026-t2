@@ -17,6 +17,7 @@ import json
 import pathlib
 
 import cards
+import choices
 import figures
 import vocab
 
@@ -66,6 +67,7 @@ def arrange(raw, remap=None):
     remap は {ドリルの番号: キーを次の版のキーに直す関数}（古い版のキーを新しい版にそろえるときに使う）。
     """
     drills = [EXPAND[d["kind"]](d) if d.get("kind") in EXPAND else d for d in raw]
+    drills = [choices.convert(d) for d in drills]   # "choice": true のドリルは一問一答を4択にする
     main = [i for i, d in enumerate(drills) if d.get("kind") != "jiji"] or list(range(len(drills)))
     jiji = [i for i, d in enumerate(drills) if d.get("kind") == "jiji"]
     sections, keys = [], []
@@ -76,7 +78,7 @@ def arrange(raw, remap=None):
             sections.append(s)
             for ii, it in enumerate(s["items"]):
                 if raw[di].get("kind") == "vocab":
-                    keys.append(fn((di, s["group"], it[3])))
+                    keys.append(fn((di, s["group"], it["w"] if isinstance(it, dict) else it[3])))
                 else:
                     keys.append(fn((di, s.get("group"), si, ii)))
     return drills, sections, keys
