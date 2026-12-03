@@ -21,6 +21,11 @@
       "folder": "hoken",
       "label": "保健",
       "exam": null
+    },
+    "化学": {
+      "folder": "chem",
+      "label": "化学",
+      "exam": null
     }
   }
 }

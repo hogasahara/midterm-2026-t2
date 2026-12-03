@@ -15,6 +15,7 @@ JSON の形:
 import html
 import json
 import pathlib
+import random
 import subprocess
 import sys
 
@@ -79,7 +80,11 @@ def mc_row(n, it, answers):
     star = "<span class='star'>★</span>" if it.get("star") else ""
     # 地図の A〜D は図に書いてあるので選択肢の一覧は出さない
     letters = all(len(c) == 1 for c in it["choices"])
-    choices = "" if letters else "".join(f"<li>{k + 1}. {html.escape(c)}</li>" for k, c in enumerate(it["choices"]))
+    # 手で書いた選択肢は正解が先頭にあるので、問題ごとに決まった乱数で並べ替える（ページも毎回並べ替えている）
+    order = list(it["choices"])
+    if not letters:
+        random.Random(it["q"]).shuffle(order)
+    choices = "" if letters else "".join(f"<li>{k + 1}. {html.escape(c)}</li>" for k, c in enumerate(order))
     ans = (f"<div class='ans'>正解：{html.escape(it['a'])}　<span class='nt'>{html.escape(it.get('note', ''))}</span></div>"
            if answers else "<div class='ans'>答え（　　　　）</div>")
     return (f"<tr><td class='no'>{star}{n}</td><td class='chk'>□□</td><td class='q mc' colspan='2'>"

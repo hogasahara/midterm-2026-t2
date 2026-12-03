@@ -84,6 +84,7 @@
 - 期末のドリルは `drills/<教科>/final/*.json` に置く。build_share.py が `share/<教科>-final.html`（page id `<教科>-final`）を作る。中間のページ・○×の記録とは別
 - 期末の教科と試験日程は `data/final.json`。日程が決まったら各教科の `exam` を書いて build_share.py を実行し、再公開する（未定のあいだは「試験 日程未定」と出て、残り日数は出ない）
 - 保健（`hoken`）は期末からの教科
+- 期末の化学は全問を手で書いた4択の辞書（`{"q","choices","a","note","star"}`、choices の先頭が正解）。ページも PDF も問題ごとに選択肢を並べ替えて出す（PDF は `make_drill.mc_row` が問題文を種にした乱数で並べ替える。1文字の選択肢＝地図の記号・○× はそのまま）
 - 期末の地理・歴史・保健・EA は選択肢制（自動で○×）。ドリルの JSON に `"choice": true` を書くと、`tools/choices.py` が一問一答 `[問題, 答え, 重要]` を4択の辞書にする（誤りの選択肢は同じドリルのほかの答えから、形の似たもの。問題ごとに決まった乱数で毎回同じ）。並びと数は変えないので○×の記録はずれない
   - 自動だと見当違いの選択肢が出るので、誤りの選択肢は基本的に手で決める。`"choice_wrong"`（{問題文: [誤り3つ]}）に書く（問題の形は変えない）。同じ種類の語（人物・条約・高気圧など）は `"choice_groups"`（{種類: [語…]}）に書くと、手で決めていない問題はその中から選ぶ。問題を足したら、選択肢を一覧にして見当違いがないか確認する
   - 年・度・％などの「数量の答え」は単位がそろうものだけを並べる（「8カ国連合軍」のような名前の中の数字は数量扱いしない）
@@ -95,6 +96,7 @@
 | 地理（地図・日本の地形と自然災害） | https://claude.ai/artifact/RNGfVyas8exX3qoGFeDzrq |
 | 保健 | https://claude.ai/artifact/1qhB7k6Rd6prm7J7prs1pQ |
 | EA（Winds of Change・Japan 1945 の単語） | https://claude.ai/artifact/RS1Zsjwo7Yt3A75S1T3HM6 |
+| 化学（電気化学：電池・電気分解） | https://claude.ai/artifact/TbfrGanH7g9xGXo8aq7XR5 |
 
 個人用ページ（クラスには共有しない・非公開のまま）: `drills/<教科>/private/*.json` を build_share.py が1ファイル1ページで `share/<page_id>.html` にする。単語集の一部を抜き出すときは units の代わりに `"from"`（元の単語集）と `"pick"`（英語の見出しの一覧）を書く
 

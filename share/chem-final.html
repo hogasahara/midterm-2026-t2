@@ -1,0 +1,610 @@
+<title>化学 期末ドリル</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Mono:wght@500;600&family=Shippori+Mincho+B1:wght@700;800&display=swap">
+<style>
+/* Layout: 開くとメニュー（進み具合＋6つの学習ボタン）だけ。ボタンから「1問ずつ解く画面」か「一覧」に入る。教科ごとにアクセント色だけ変える */
+:root{
+  --accent:#a0522d;
+  --accent-ink:#ffffff;
+  --accent-soft:#f4eae6;
+  --bg:#f6f7f5;
+  --paper:#ffffff;
+  --ink:#1c211f;
+  --muted:#5f6864;
+  --line:#dde2df;
+  --ok:#1f7a4d;
+  --ok-bg:#e3f3ea;
+  --ng:#b3361f;
+  --ng-bg:#fbe7e2;
+  --star:#9a6a00;
+  --sea:#d6e6f0;
+  --land:#f1ece0;
+  --coast:#8a9389;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"BIZ UDPGothic","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-type:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --accent:#f0a77a;--accent-ink:#0f1412;--accent-soft:#3c362c;--bg:#121614;--paper:#1a201d;--ink:#e6ebe8;--muted:#9aa49f;--line:#2c3430;
+  --ok:#6fd19c;--ok-bg:#183326;--ng:#ff9a85;--ng-bg:#3a1f19;--star:#f2c14e;--sea:#18303b;--land:#3b4038;--coast:#7d877f;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --accent:#f0a77a;--accent-ink:#0f1412;--accent-soft:#3c362c;--bg:#121614;--paper:#1a201d;--ink:#e6ebe8;--muted:#9aa49f;--line:#2c3430;
+  --ok:#6fd19c;--ok-bg:#183326;--ng:#ff9a85;--ng-bg:#3a1f19;--star:#f2c14e;--sea:#18303b;--land:#3b4038;--coast:#7d877f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+button{font:inherit;color:inherit}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ヘッダー */
+header{display:grid;gap:6px}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,6.4vw,36px);line-height:1.25;margin:0;text-wrap:balance}
+h1 .seg{display:inline-block}
+.exam{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--muted)}
+.exam strong{color:var(--ink)}
+.days{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:4px;padding:1px 8px;font-size:13px}
+
+/* 進み具合 */
+.progress{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;font-variant-numeric:tabular-nums;align-items:baseline}
+.stats b{font-size:20px}
+.s-ok{color:var(--ok)}.s-ng{color:var(--ng)}.s-todo{color:var(--muted)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+.m-ok{background:var(--ok)}.m-ng{background:var(--ng)}
+
+/* メニューのボタン */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{display:grid;gap:2px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;min-height:84px;align-content:start}
+.mode:hover{border-color:var(--accent)}
+.mode .label{font-weight:700;font-size:17px}
+.mode .sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mode.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mode.primary .sub{color:inherit;opacity:.85}
+.mode:disabled{cursor:default;opacity:.5}
+.mode.wide{grid-column:1/-1;min-height:0}
+.modes.vocab .wide{order:-2}
+.modes.vocab .wide.wrong{order:-1}
+.modes.simple{gap:12px}
+.modes.simple .mode{padding:20px 18px;gap:4px}
+.modes.simple .label{font-size:20px}
+.mode:disabled:hover{border-color:var(--line)}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px;font-size:13px;color:var(--muted)}
+details summary{cursor:pointer}
+details p{margin:6px 0 0;max-width:36em}
+.link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px}
+.card .link{justify-self:start}
+.link:disabled{opacity:.4;cursor:default}
+.confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+
+/* 画面上部（戻る） */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.back{border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;background:var(--paper)}
+.where{font-weight:700}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+h2{font-size:18px;margin:0;text-wrap:balance}
+
+/* 単元・問題数の選択 */
+.choices{display:grid;gap:8px}
+.choice{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.choice:hover{border-color:var(--accent)}
+.choice .c-title{font-weight:700}
+.choice .c-meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.choice .meter{grid-column:1/-1;height:5px}
+.ghead{font-size:14px;color:var(--muted);margin:10px 0 0;letter-spacing:.04em}
+.ghead:first-child{margin-top:0}
+
+/* 1問ずつ解く画面 */
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 16px;display:grid;gap:14px;min-height:240px;align-content:start}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;color:var(--muted);align-items:center}
+.badge{border-radius:4px;padding:0 6px;font-size:12px;font-weight:700}
+.b-star{color:var(--star);border:1px solid var(--star)}
+.b-ng{color:var(--ng);border:1px solid var(--ng)}
+.b-ok{color:var(--ok);border:1px solid var(--ok)}
+.qtext{font-size:19px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}
+.reveal{border:2px dashed var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:14px;font-weight:700;cursor:pointer;font-size:16px}
+.hintbtn{justify-self:start;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:4px 14px;font-size:14px;cursor:pointer}
+.hint{justify-self:start;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 14px;font-size:15px}
+.fig{border-radius:8px;overflow:hidden;background:var(--paper)}
+.fig svg{display:block;width:100%;height:auto}
+.fig svg.fig-tall{max-width:420px;margin:0 auto}
+.figpair{display:grid;gap:6px}
+@media (min-width:640px){.figpair{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center}}
+.fig-sea{fill:var(--sea)}
+.fig-land{fill:var(--land);stroke:var(--coast)}
+.fig-eq{stroke:var(--coast);fill:none}
+.fig-mk{fill:var(--ng);stroke:var(--paper)}
+.fig-mkl{fill:var(--ink);stroke:var(--paper);paint-order:stroke;font-weight:700;font-family:var(--f-body)}
+.fig-grid{stroke:var(--line);stroke-width:1}
+.fig-zero{stroke:var(--muted)}
+.fig-bar{fill:var(--accent);opacity:.75}
+.fig-line{fill:none;stroke:var(--ng);stroke-width:2}
+.fig-dot{fill:var(--ng)}
+.fig-ax{fill:var(--muted);font-size:10px;font-family:var(--f-body)}
+.fig-cap{fill:var(--ink);font-size:10.5px;font-family:var(--f-body)}
+.rows .fig{margin:4px 0;max-width:420px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts:has(.opt:nth-child(4)):not(:has(.opt:nth-child(5))) .opt{min-height:44px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.wrong{background:var(--ng-bg);border-color:var(--ng);color:var(--ng);font-weight:700}
+.note{font-size:14px;color:var(--muted);line-height:1.6}
+.type{width:100%;font-family:var(--f-type);font-size:22px;font-weight:500;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.type:focus{border-color:var(--accent);outline:none}
+.type.ok{border-color:var(--ok);background:var(--ok-bg)}
+.type.ng{border-color:var(--ng);background:var(--ng-bg)}
+.typebtns{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.verdict{border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.ng{background:var(--ng-bg);color:var(--ng)}
+.vmark{font-weight:700;font-size:34px;line-height:1}
+.vword{font-family:var(--f-type);font-size:22px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.answer{font-size:19px;font-weight:700;background:var(--accent-soft);border-radius:10px;padding:12px 14px;overflow-wrap:anywhere}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.judge button{border-radius:10px;padding:14px 8px;font-weight:700;font-size:16px;cursor:pointer;border:2px solid}
+.j-ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.j-ng{background:var(--ng-bg);border-color:var(--ng);color:var(--ng)}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.nav button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 0}
+.nav button:disabled{opacity:.35;cursor:default}
+.keys{font-size:12px;color:var(--muted);text-align:center}
+@media (hover:none){.keys{display:none}}
+
+/* 結果 */
+.result{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px 16px;display:grid;gap:12px;text-align:center}
+.result .big{font-family:var(--f-display);font-size:40px;font-weight:800;font-variant-numeric:tabular-nums}
+.result .stats{justify-content:center}
+.actions{display:grid;gap:8px}
+.btn{border-radius:10px;padding:12px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--paper)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* まとめ一覧 */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.sheet{display:grid;gap:16px}
+.sheet h3{font-size:15px;margin:0 0 6px;color:var(--muted);text-wrap:balance}
+.rows{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:2px 8px;padding:9px 12px;border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows .no{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.rows .st{color:var(--star)}
+.rows .qa{display:grid;gap:2px}
+.rows .q{overflow-wrap:anywhere;white-space:pre-line}
+.rows .a{font-weight:700;overflow-wrap:anywhere}
+.rows .a.hide{color:transparent;background:var(--line);border-radius:4px;cursor:pointer;user-select:none}
+.rows li.ok{box-shadow:inset 3px 0 0 var(--ok)}
+.rows li.ng{box-shadow:inset 3px 0 0 var(--ng)}
+.empty{color:var(--muted);text-align:center;padding:24px 0}
+footer{font-size:12px;color:var(--muted);display:grid;gap:2px}
+@media (max-width:340px){.modes{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.answer{animation:fade .18s ease-out}@keyframes fade{from{opacity:.5}to{opacity:1}}}
+</style>
+
+
+<div class="wrap" id="app"></div>
+
+<script>
+const DRILL = {"id": "chem-final", "course": "二学期期末テスト（高1）・化学", "title": "化学ドリル　電気化学（電池・電気分解）", "exam": "日程未定", "exam_date": "", "source": "授業プリント（電気化学 1〜19ページ：電池・電気分解）", "updated": "2026-12-03", "group_notes": {"電池": "電池の原理、ダニエル電池・ボルタ電池、実用電池、燃料電池・リチウムイオン電池、標準電極電位、練習1〜7", "電気分解": "電気分解のしくみ、陰極・陽極の反応、電気分解の練習①〜⑥、イオン交換膜法・電気めっき・電解精錬・溶融塩電解", "量的関係・計算": "ファラデーの法則、例題、練習1・2、直列・並列の例題"}, "vocab": [], "sections": [{"title": "1. 電池の原理（電気化学1〜2）", "group": "電池", "items": [{"q": "硫酸銅(Ⅱ)水溶液 CuSO₄aq に亜鉛板 Zn を入れたとき、亜鉛板の表面に析出する物質は。", "choices": ["銅 Cu", "亜鉛 Zn", "硫黄 S", "水素 H₂"], "a": "銅 Cu", "note": "Zn が Zn²⁺ となって溶け、Cu²⁺ が電子を受け取って Cu が析出する（Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu）。", "star": 1, "svg": ""}, {"q": "Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu の反応で、還元剤 Ⓡ としてはたらくものは。", "choices": ["Zn", "Cu²⁺", "Zn²⁺", "Cu"], "a": "Zn", "note": "Zn が電子 2e⁻ を Cu²⁺ にわたす。", "star": 1, "svg": ""}, {"q": "Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu の反応で、酸化剤 Ⓞ としてはたらくものは。", "choices": ["Cu²⁺", "Zn", "Zn²⁺", "SO₄²⁻"], "a": "Cu²⁺", "note": "Cu²⁺ が Zn から電子 2e⁻ を受け取る。", "star": 1, "svg": ""}, {"q": "Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu が自発的に起こる理由として、正しい大小関係は。", "choices": ["酸化力 Cu²⁺ ＞ Zn²⁺", "酸化力 Zn²⁺ ＞ Cu²⁺", "還元力 Cu ＞ Zn", "イオン化傾向 Cu ＞ Zn"], "a": "酸化力 Cu²⁺ ＞ Zn²⁺", "note": "プリントでは ①イオン化傾向 Zn＞Cu ②還元力 Zn＞Cu ③酸化力 Cu²⁺＞Zn²⁺ ④発熱反応、のどれでも説明できるとしている。逆向きの反応は起こらない。", "star": 0, "svg": ""}, {"q": "電池とは何か。", "choices": ["酸化還元反応によって生じる化学エネルギーを電気エネルギーとして取り出す装置", "電気エネルギーを使って、強制的に逆反応を起こす装置", "中和反応によって生じる化学エネルギーを電気エネルギーとして取り出す装置", "熱エネルギーを電気エネルギーとして取り出す装置"], "a": "酸化還元反応によって生じる化学エネルギーを電気エネルギーとして取り出す装置", "note": "還元剤から酸化剤への e⁻ の流れ（電流）を電気エネルギーとして取り出す。電気エネルギーで逆反応を起こすのは電気分解。", "star": 1, "svg": ""}, {"q": "還元剤 Ⓡ と酸化剤 Ⓞ を同じ溶液に混ぜるだけでは、電気エネルギーを取り出せない。その理由は。", "choices": ["Ⓡ と Ⓞ が直接 e⁻ をやりとりしてしまうから", "Ⓡ と Ⓞ がまったく反応しないから", "溶液の中ではイオンが動けないから", "反応によって溶液が中性になるから"], "a": "Ⓡ と Ⓞ が直接 e⁻ をやりとりしてしまうから", "note": "そこで、Ⓡ と Ⓞ を「わける」。", "star": 0, "svg": ""}, {"q": "電池のしくみとして、プリントにあげられている3つの工夫の組み合わせは。", "choices": ["Ⓡ と Ⓞ をわける・電子 e⁻ の通る道をつくる・イオンの通る道をつくる", "Ⓡ と Ⓞ を混ぜる・電子 e⁻ の通る道をつくる・イオンの通る道をつくる", "Ⓡ と Ⓞ をわける・電子 e⁻ の通る道をつくる・イオンの通る道をふさぐ", "Ⓡ と Ⓞ をわける・電源をつなぐ・分解電圧以上にする"], "a": "Ⓡ と Ⓞ をわける・電子 e⁻ の通る道をつくる・イオンの通る道をつくる", "note": "電子は導線を、イオンは仕切り（素焼き板・塩橋など）を通る。", "star": 1, "svg": ""}, {"q": "KCl を含み、2つの溶液をつないで K⁺ や Cl⁻ が移動する「イオンの通る道」となる U 字形のものを何というか。", "choices": ["塩橋", "導線", "陽イオン交換膜", "炭素棒"], "a": "塩橋", "note": "プリントの図では、Cl⁻ は負極側へ、K⁺ は正極側へ移動している。", "star": 0, "svg": ""}, {"q": "負極 ⊖ について正しいものは。", "choices": ["電子が放出される側の極で、還元剤 Ⓡ が反応する", "電子が放出される側の極で、酸化剤 Ⓞ が反応する", "電子が流れ込む側の極で、還元剤 Ⓡ が反応する", "電子が流れ込む側の極で、酸化剤 Ⓞ が反応する"], "a": "電子が放出される側の極で、還元剤 Ⓡ が反応する", "note": "負極では還元剤が電子を放出する（酸化反応）。", "star": 1, "svg": ""}, {"q": "正極 ⊕ について正しいものは。", "choices": ["電子が流れ込む側の極で、酸化剤 Ⓞ が反応する", "電子が流れ込む側の極で、還元剤 Ⓡ が反応する", "電子が放出される側の極で、還元剤 Ⓡ が反応する", "電子が放出される側の極で、酸化剤 Ⓞ が反応する"], "a": "電子が流れ込む側の極で、酸化剤 Ⓞ が反応する", "note": "正極では酸化剤が電子を受け取る（還元反応）。", "star": 1, "svg": ""}, {"q": "電池の外部の導線を流れる電流の向きは。", "choices": ["正極 ⊕ から負極 ⊖ へ", "負極 ⊖ から正極 ⊕ へ", "電子の流れと同じ向き", "塩橋の中だけを流れ、導線には流れない"], "a": "正極 ⊕ から負極 ⊖ へ", "note": "電流は、電子の流れと逆向きに定義されている。電子は負極→正極に流れる。", "star": 1, "svg": ""}]}, {"title": "2. ダニエル電池・ボルタ電池（電気化学3〜4）", "group": "電池", "items": [{"q": "ダニエル電池の電池式は。", "choices": ["(−) Zn | ZnSO₄aq | CuSO₄aq | Cu (+)", "(−) Cu | CuSO₄aq | ZnSO₄aq | Zn (+)", "(−) Zn | H₂SO₄aq | Cu (+)", "(−) Zn | ZnCl₂aq・NH₄Claq | MnO₂・C (+)"], "a": "(−) Zn | ZnSO₄aq | CuSO₄aq | Cu (+)", "note": "1836年（英）。起電力 1.1 V。", "star": 1, "svg": ""}, {"q": "ダニエル電池の起電力は約何 V か。", "choices": ["約1.1 V", "約1.5 V", "約2.0 V", "約1.2 V"], "a": "約1.1 V", "note": "1.5 V はマンガン乾電池、2.0 V は鉛蓄電池、1.2 V はリン酸型燃料電池。", "star": 1, "svg": ""}, {"q": "起電力とは何か。", "choices": ["負極と正極の間に生じる電圧（電位差）", "電池に流れる電流の大きさ", "電池から取り出せる電気量の合計", "電解液のイオンの濃度の差"], "a": "負極と正極の間に生じる電圧（電位差）", "note": "イオン化傾向の差に相当する。", "star": 0, "svg": ""}, {"q": "ダニエル電池の負極で起こる反応は。", "choices": ["Zn → Zn²⁺ ＋ 2e⁻", "Cu²⁺ ＋ 2e⁻ → Cu", "Cu → Cu²⁺ ＋ 2e⁻", "Zn²⁺ ＋ 2e⁻ → Zn"], "a": "Zn → Zn²⁺ ＋ 2e⁻", "note": "負極では酸化反応が起こる（還元剤 Zn）。", "star": 1, "svg": ""}, {"q": "ダニエル電池の正極で起こる反応は。", "choices": ["Cu²⁺ ＋ 2e⁻ → Cu", "2H⁺ ＋ 2e⁻ → H₂", "Zn → Zn²⁺ ＋ 2e⁻", "Cu → Cu²⁺ ＋ 2e⁻"], "a": "Cu²⁺ ＋ 2e⁻ → Cu", "note": "正極では還元反応が起こる（酸化剤 Cu²⁺）。2H⁺ ＋ 2e⁻ → H₂ はボルタ電池の正極。", "star": 1, "svg": ""}, {"q": "ダニエル電池の全体の反応は。", "choices": ["Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu", "Zn ＋ 2H⁺ → Zn²⁺ ＋ H₂", "Zn²⁺ ＋ Cu → Zn ＋ Cu²⁺", "Cu ＋ 2H⁺ → Cu²⁺ ＋ H₂"], "a": "Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu", "note": "Zn ＋ 2H⁺ → Zn²⁺ ＋ H₂ はボルタ電池の全体の反応。", "star": 0, "svg": ""}, {"q": "ダニエル電池の素焼き板のはたらきは。", "choices": ["2つの水溶液が混ざるのを防ぎ、イオンは通す", "2つの水溶液をよく混ぜる", "イオンも水も通さず、電子だけを通す", "Cu²⁺ だけを選んで通す"], "a": "2つの水溶液が混ざるのを防ぎ、イオンは通す", "note": "Zn²⁺ や SO₄²⁻ が素焼き板を通って移動する。特定のイオンだけを選んで通すわけではない（練習2の c）。", "star": 1, "svg": ""}, {"q": "活物質とは何か。", "choices": ["電気エネルギーを得るために実際に反応した還元剤や酸化剤", "電池の電極に使われている金属すべて", "電解液に溶けているが反応しないイオン", "電池の反応を速くする触媒"], "a": "電気エネルギーを得るために実際に反応した還元剤や酸化剤", "note": "負極活物質は還元剤、正極活物質は酸化剤。", "star": 1, "svg": ""}, {"q": "ダニエル電池の負極活物質は。", "choices": ["Zn", "Cu²⁺", "Cu", "SO₄²⁻"], "a": "Zn", "note": "負極活物質＝還元剤（Zn）。", "star": 1, "svg": ""}, {"q": "ダニエル電池の正極活物質は。", "choices": ["Cu²⁺", "Cu", "Zn", "Zn²⁺"], "a": "Cu²⁺", "note": "正極活物質＝酸化剤（Cu²⁺）。正極の銅板 Cu そのものではない（練習2の a）。", "star": 1, "svg": ""}, {"q": "ダニエル電池を長持ちさせ、起電力をわずかに上げるには、2つの水溶液の濃度をどうするとよいか。", "choices": ["ZnSO₄aq をうすく（小）、CuSO₄aq を濃く（大）する", "ZnSO₄aq を濃く（大）、CuSO₄aq をうすく（小）する", "ZnSO₄aq も CuSO₄aq もうすく（小）する", "ZnSO₄aq も CuSO₄aq も濃く（大）する"], "a": "ZnSO₄aq をうすく（小）、CuSO₄aq を濃く（大）する", "note": "", "star": 0, "svg": ""}, {"q": "ボルタ電池の電池式は。", "choices": ["(−) Zn | H₂SO₄aq | Cu (+)", "(−) Zn | ZnSO₄aq | CuSO₄aq | Cu (+)", "(−) Cu | H₂SO₄aq | Zn (+)", "(−) Pb | H₂SO₄aq | PbO₂ (+)"], "a": "(−) Zn | H₂SO₄aq | Cu (+)", "note": "1800年（伊）。起電力 1.1 V。", "star": 0, "svg": ""}, {"q": "ボルタ電池の正極で起こる反応は。", "choices": ["2H⁺ ＋ 2e⁻ → H₂", "Cu²⁺ ＋ 2e⁻ → Cu", "Cu → Cu²⁺ ＋ 2e⁻", "O₂ ＋ 4e⁻ ＋ 4H⁺ → 2H₂O"], "a": "2H⁺ ＋ 2e⁻ → H₂", "note": "酸化剤は H⁺。正極の Cu 板の表面で H₂ が発生する。", "star": 1, "svg": ""}, {"q": "ボルタ電池で、起電力がすぐに低下することを何というか。", "choices": ["分極", "充電", "電離", "放電"], "a": "分極", "note": "H₂ が Cu 板に付着するために起こる。", "star": 1, "svg": ""}, {"q": "ボルタ電池の起電力がすぐに低下する原因は。", "choices": ["H₂ が Cu 板に付着するため", "Cu 板が溶け出すため", "Zn 板の表面に Cu が析出するため", "SO₄²⁻ が Cu 板に付着するため"], "a": "H₂ が Cu 板に付着するため", "note": "これを分極という。", "star": 0, "svg": ""}]}, {"title": "3. 実用電池（マンガン乾電池・鉛蓄電池・電池の一覧）（電気化学4〜5）", "group": "電池", "items": [{"q": "マンガン乾電池の電池式は。", "choices": ["(−) Zn | ZnCl₂aq・NH₄Claq | MnO₂・C (+)", "(−) MnO₂・C | ZnCl₂aq・NH₄Claq | Zn (+)", "(−) Zn | H₂SO₄aq | MnO₂・C (+)", "(−) Pb | H₂SO₄aq | PbO₂ (+)"], "a": "(−) Zn | ZnCl₂aq・NH₄Claq | MnO₂・C (+)", "note": "1868年（仏）。負極は Zn 容器、正極は炭素棒と正極合剤（MnO₂ など）。", "star": 0, "svg": ""}, {"q": "マンガン乾電池の起電力は約何 V か。", "choices": ["約1.5 V", "約1.1 V", "約2.0 V", "約1.2 V"], "a": "約1.5 V", "note": "", "star": 0, "svg": ""}, {"q": "マンガン乾電池の負極に使われているものは。", "choices": ["亜鉛 Zn（容器）", "炭素棒 C", "酸化マンガン(Ⅳ) MnO₂", "鉛 Pb"], "a": "亜鉛 Zn（容器）", "note": "負極の反応は Zn → Zn²⁺ ＋ 2e⁻。", "star": 0, "svg": ""}, {"q": "マンガン乾電池の正極活物質（酸化剤 Ⓞ）は。", "choices": ["MnO₂", "Zn", "C（炭素棒）", "NH₄Cl"], "a": "MnO₂", "note": "正極合剤の酸化マンガン(Ⅳ)。炭素棒は電子の通り道。", "star": 1, "svg": ""}, {"q": "マンガン乾電池の正極の反応（一例）は。", "choices": ["MnO₂ ＋ e⁻ ＋ H⁺ → MnO(OH)", "Zn → Zn²⁺ ＋ 2e⁻", "2H⁺ ＋ 2e⁻ → H₂", "PbO₂ ＋ 4H⁺ ＋ SO₄²⁻ ＋ 2e⁻ → PbSO₄ ＋ 2H₂O"], "a": "MnO₂ ＋ e⁻ ＋ H⁺ → MnO(OH)", "note": "", "star": 0, "svg": ""}, {"q": "鉛蓄電池の電池式は。", "choices": ["(−) Pb | H₂SO₄aq | PbO₂ (+)", "(−) PbO₂ | H₂SO₄aq | Pb (+)", "(−) Pb | H₂SO₄aq | PbSO₄ (+)", "(−) Zn | H₂SO₄aq | Cu (+)"], "a": "(−) Pb | H₂SO₄aq | PbO₂ (+)", "note": "1859年（仏）。起電力 2.0 V。", "star": 1, "svg": ""}, {"q": "鉛蓄電池の起電力は約何 V か。", "choices": ["約2.0 V", "約1.1 V", "約1.5 V", "約1.2 V"], "a": "約2.0 V", "note": "", "star": 1, "svg": ""}, {"q": "鉛蓄電池の正極の PbO₂ の名前と色は。", "choices": ["酸化鉛(Ⅳ)・褐色", "酸化鉛(Ⅳ)・白色", "硫酸鉛(Ⅱ)・褐色", "硫酸鉛(Ⅱ)・白色"], "a": "酸化鉛(Ⅳ)・褐色", "note": "放電でできる硫酸鉛(Ⅱ) PbSO₄ は白色。", "star": 0, "svg": ""}, {"q": "鉛蓄電池を放電すると、両極の表面にできる物質は。", "choices": ["硫酸鉛(Ⅱ) PbSO₄", "酸化鉛(Ⅳ) PbO₂", "鉛 Pb", "硫酸 H₂SO₄"], "a": "硫酸鉛(Ⅱ) PbSO₄", "note": "PbSO₄ は白色で、水に溶けずに電極に付着する。", "star": 1, "svg": ""}, {"q": "鉛蓄電池の負極で起こる反応は。", "choices": ["Pb ＋ SO₄²⁻ → PbSO₄ ＋ 2e⁻", "PbO₂ ＋ 4H⁺ ＋ SO₄²⁻ ＋ 2e⁻ → PbSO₄ ＋ 2H₂O", "PbSO₄ ＋ 2e⁻ → Pb ＋ SO₄²⁻", "Zn → Zn²⁺ ＋ 2e⁻"], "a": "Pb ＋ SO₄²⁻ → PbSO₄ ＋ 2e⁻", "note": "Pb → Pb²⁺ ＋ 2e⁻ の Pb²⁺ が SO₄²⁻ と結びつく。", "star": 1, "svg": ""}, {"q": "鉛蓄電池の正極で起こる反応は。", "choices": ["PbO₂ ＋ 4H⁺ ＋ SO₄²⁻ ＋ 2e⁻ → PbSO₄ ＋ 2H₂O", "Pb ＋ SO₄²⁻ → PbSO₄ ＋ 2e⁻", "MnO₂ ＋ e⁻ ＋ H⁺ → MnO(OH)", "O₂ ＋ 4e⁻ ＋ 4H⁺ → 2H₂O"], "a": "PbO₂ ＋ 4H⁺ ＋ SO₄²⁻ ＋ 2e⁻ → PbSO₄ ＋ 2H₂O", "note": "PbO₂（Pb の酸化数 ＋4）が ＋2 の PbSO₄ になる（還元）。", "star": 1, "svg": ""}, {"q": "鉛蓄電池を放電するときの全体の反応は。", "choices": ["Pb ＋ PbO₂ ＋ 2H₂SO₄ → 2PbSO₄ ＋ 2H₂O", "2PbSO₄ ＋ 2H₂O → Pb ＋ PbO₂ ＋ 2H₂SO₄", "Pb ＋ H₂SO₄ → PbSO₄ ＋ H₂", "Pb ＋ PbO₂ ＋ 2H₂O → 2Pb(OH)₂"], "a": "Pb ＋ PbO₂ ＋ 2H₂SO₄ → 2PbSO₄ ＋ 2H₂O", "note": "逆向き（右辺→左辺）が充電の反応。", "star": 1, "svg": ""}, {"q": "鉛蓄電池を放電するにつれて、起電力が低下する理由は。", "choices": ["H₂SO₄ が消費され H₂O が生じて、電解液がうすくなるから", "H₂SO₄ が生じて、電解液が濃くなるから", "H₂ が正極に付着するから", "負極の Pb が溶けてなくなるから"], "a": "H₂SO₄ が消費され H₂O が生じて、電解液がうすくなるから", "note": "H₂ の付着（分極）はボルタ電池。", "star": 1, "svg": ""}, {"q": "充電とは何か。", "choices": ["他の電源から放電と逆向きの電流を流し、起電力を回復させる操作", "他の電源から放電と同じ向きの電流を流し、起電力を回復させる操作", "電解液をうすめて起電力を回復させる操作", "燃料を補給して起電力を回復させる操作"], "a": "他の電源から放電と逆向きの電流を流し、起電力を回復させる操作", "note": "", "star": 1, "svg": ""}, {"q": "鉛蓄電池を充電するとき、外部の電源とのつなぎ方は。", "choices": ["電池の負極と電源の負極、電池の正極と電源の正極をつなぐ", "電池の負極と電源の正極、電池の正極と電源の負極をつなぐ", "電池の両極を電源の負極につなぐ", "電池の両極を電源の正極につなぐ"], "a": "電池の負極と電源の負極、電池の正極と電源の正極をつなぐ", "note": "同じ極どうしをつなぐ。", "star": 0, "svg": ""}, {"q": "一次電池・二次電池の説明として正しいものは。", "choices": ["一次電池は充電できない電池、二次電池（蓄電池）は充電できる電池", "一次電池は充電できる電池、二次電池（蓄電池）は充電できない電池", "一次電池は燃料を補給する電池、二次電池は燃料を補給しない電池", "一次電池は電解液が水溶液、二次電池は電解液が有機溶媒の電池"], "a": "一次電池は充電できない電池、二次電池（蓄電池）は充電できる電池", "note": "", "star": 1, "svg": ""}, {"q": "次のうち、二次電池はどれか。", "choices": ["ニッケル水素電池", "マンガン乾電池", "アルカリマンガン乾電池", "酸化銀電池"], "a": "ニッケル水素電池", "note": "プリントの表の二次電池は、鉛蓄電池・ニッケル水素電池・リチウムイオン電池。", "star": 1, "svg": ""}, {"q": "次のうち、一次電池はどれか。", "choices": ["リチウム電池", "リチウムイオン電池", "鉛蓄電池", "ニッケル水素電池"], "a": "リチウム電池", "note": "リチウム電池（負極 Li・正極 MnO₂・3.0 V）は一次電池。リチウムイオン電池は二次電池。", "star": 1, "svg": ""}, {"q": "アルカリマンガン乾電池の電解質は。", "choices": ["KOH", "ZnCl₂・NH₄Cl", "H₂SO₄", "LiClO₄"], "a": "KOH", "note": "負極 Zn・正極 MnO₂, C・起電力 1.5 V はマンガン乾電池と同じ。", "star": 0, "svg": ""}, {"q": "酸化銀電池の正極に使われている物質は。", "choices": ["Ag₂O", "MnO₂", "PbO₂", "LiCoO₂"], "a": "Ag₂O", "note": "負極 Zn・電解質 KOH・1.55 V。", "star": 0, "svg": ""}, {"q": "酸化銀電池のおもな使用例は。", "choices": ["腕時計・補聴器", "自動車のバッテリー", "ハイブリッド車", "スマホ・電気自動車"], "a": "腕時計・補聴器", "note": "一定の電圧が長く持続するので、腕時計などに使われる（練習6）。", "star": 0, "svg": ""}, {"q": "ニッケル水素電池の負極の MH とは何か。", "choices": ["水素を吸収・放出できる合金（水素吸蔵合金）", "水素を吸収・放出できる炭素（黒鉛）", "マンガンの水素化物", "ニッケルの水酸化物"], "a": "水素を吸収・放出できる合金（水素吸蔵合金）", "note": "正極は NiO(OH)、電解質は KOH、起電力 1.35 V。", "star": 0, "svg": ""}, {"q": "ニッケル水素電池のおもな使用例は。", "choices": ["ハイブリッド車", "腕時計・補聴器", "電卓・カメラ", "自動車のバッテリー"], "a": "ハイブリッド車", "note": "自動車のバッテリーは鉛蓄電池。", "star": 0, "svg": ""}, {"q": "車のバッテリーは、鉛蓄電池を何個直列につないで約12 V にしたものか。", "choices": ["6個", "3個", "4個", "12個"], "a": "6個", "note": "鉛蓄電池1個は 2.0 V。2.0 V × 6 ＝ 12 V。", "star": 0, "svg": ""}]}, {"title": "4. 燃料電池・リチウムイオン電池（電気化学6〜7）", "group": "電池", "items": [{"q": "燃料電池とは何か。", "choices": ["水素や天然ガスなどの燃料と酸素を用いて酸化還元反応を行う電池", "水素や天然ガスを燃やした熱で発電する装置", "電気エネルギーを使って水を水素と酸素に分解する装置", "鉛と酸化鉛(Ⅳ)を用いた、充電できる電池"], "a": "水素や天然ガスなどの燃料と酸素を用いて酸化還元反応を行う電池", "note": "", "star": 1, "svg": ""}, {"q": "燃料電池の利点としてプリントにあげられているものは。", "choices": ["生じるものが水のみでクリーンで、エネルギー効率がよい", "生じるものが二酸化炭素のみで、充電して何度も使える", "電極が溶けて減るので、取りかえやすい", "燃料がいらず、エネルギー効率がよい"], "a": "生じるものが水のみでクリーンで、エネルギー効率がよい", "note": "", "star": 0, "svg": ""}, {"q": "水素－酸素燃料電池で、負極側に吹き込むものは。", "choices": ["水素 H₂", "酸素 O₂", "水 H₂O", "二酸化炭素 CO₂"], "a": "水素 H₂", "note": "負極側から H₂（還元剤）、正極側から O₂（酸化剤）を吹き込む。", "star": 1, "svg": ""}, {"q": "リン酸型燃料電池の電池式は。", "choices": ["(−) Pt・H₂ | H₃PO₄aq | O₂・Pt (+)", "(−) Pt・O₂ | H₃PO₄aq | H₂・Pt (+)", "(−) Pt・H₂ | KOHaq | O₂・Pt (+)", "(−) Zn | H₃PO₄aq | O₂・Pt (+)"], "a": "(−) Pt・H₂ | H₃PO₄aq | O₂・Pt (+)", "note": "(−) Pt・H₂ | KOHaq | O₂・Pt (+) は KOH 型。", "star": 0, "svg": ""}, {"q": "リン酸型燃料電池の起電力は約何 V か。", "choices": ["約1.2 V", "約1.1 V", "約1.5 V", "約2.0 V"], "a": "約1.2 V", "note": "", "star": 0, "svg": ""}, {"q": "リン酸型（H₃PO₄型）燃料電池の負極の反応は。", "choices": ["H₂ → 2H⁺ ＋ 2e⁻", "H₂ ＋ 2OH⁻ → 2H₂O ＋ 2e⁻", "O₂ ＋ 4e⁻ ＋ 4H⁺ → 2H₂O", "2H⁺ ＋ 2e⁻ → H₂"], "a": "H₂ → 2H⁺ ＋ 2e⁻", "note": "H₂ ＋ 2OH⁻ → 2H₂O ＋ 2e⁻ は KOH 型の負極。", "star": 1, "svg": ""}, {"q": "リン酸型（H₃PO₄型）燃料電池の正極の反応は。", "choices": ["O₂ ＋ 4e⁻ ＋ 4H⁺ → 2H₂O", "O₂ ＋ 4e⁻ ＋ 2H₂O → 4OH⁻", "H₂ → 2H⁺ ＋ 2e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻"], "a": "O₂ ＋ 4e⁻ ＋ 4H⁺ → 2H₂O", "note": "O₂ ＋ 4e⁻ ＋ 2H₂O → 4OH⁻ は KOH 型の正極。", "star": 1, "svg": ""}, {"q": "KOH 型燃料電池の負極の反応は。", "choices": ["H₂ ＋ 2OH⁻ → 2H₂O ＋ 2e⁻", "H₂ → 2H⁺ ＋ 2e⁻", "O₂ ＋ 4e⁻ ＋ 2H₂O → 4OH⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "H₂ ＋ 2OH⁻ → 2H₂O ＋ 2e⁻", "note": "", "star": 0, "svg": ""}, {"q": "KOH 型燃料電池の正極の反応は。", "choices": ["O₂ ＋ 4e⁻ ＋ 2H₂O → 4OH⁻", "O₂ ＋ 4e⁻ ＋ 4H⁺ → 2H₂O", "H₂ ＋ 2OH⁻ → 2H₂O ＋ 2e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "O₂ ＋ 4e⁻ ＋ 2H₂O → 4OH⁻", "note": "", "star": 0, "svg": ""}, {"q": "水素－酸素燃料電池の全体の反応は。", "choices": ["2H₂ ＋ O₂ → 2H₂O", "2H₂O → 2H₂ ＋ O₂", "H₂ ＋ O₂ → H₂O₂", "2H⁺ ＋ 2OH⁻ → 2H₂O"], "a": "2H₂ ＋ O₂ → 2H₂O", "note": "リン酸型・KOH 型のどちらも同じ。", "star": 1, "svg": ""}, {"q": "燃料電池の電極に使われているものは。", "choices": ["Pt 触媒を添加した多孔質の炭素板", "亜鉛の容器と炭素棒", "鉛と酸化鉛(Ⅳ)の板", "黒鉛と LiCoO₂"], "a": "Pt 触媒を添加した多孔質の炭素板", "note": "", "star": 0, "svg": ""}, {"q": "リチウムイオン電池の負極に使われているものは。", "choices": ["黒鉛 C の層状構造に Li⁺ が収容された LiC₆", "コバルト(Ⅲ)酸リチウム LiCoO₂", "金属リチウム Li", "水素吸蔵合金 MH"], "a": "黒鉛 C の層状構造に Li⁺ が収容された LiC₆", "note": "", "star": 1, "svg": ""}, {"q": "リチウムイオン電池の正極に使われているものは。", "choices": ["コバルト(Ⅲ)酸リチウム LiCoO₂", "黒鉛に Li⁺ が収容された LiC₆", "酸化マンガン(Ⅳ) MnO₂", "酸化銀 Ag₂O"], "a": "コバルト(Ⅲ)酸リチウム LiCoO₂", "note": "酸化コバルト(Ⅳ) CoO₂ に Li⁺ が収容されたもの。", "star": 1, "svg": ""}, {"q": "リチウムイオン電池の電解液は。", "choices": ["有機化合物（エチレンカーボネートなど）に LiPF₆ を加えたもの", "希硫酸 H₂SO₄aq", "水酸化カリウム水溶液 KOHaq", "濃いリン酸水溶液 H₃PO₄aq"], "a": "有機化合物（エチレンカーボネートなど）に LiPF₆ を加えたもの", "note": "LiPF₆（ヘキサフルオロリン酸リチウム）で電導性を高めている。", "star": 0, "svg": ""}, {"q": "リチウムイオン電池の特徴として正しいものは。", "choices": ["電解液が有機溶媒なので、低温でも利用できる", "電解液が水溶液なので、低温では利用できない", "一次電池なので、充電できない", "起電力が約1.5 V と小さい"], "a": "電解液が有機溶媒なので、低温でも利用できる", "note": "ほかに：負極・正極間を Li⁺ が往復する二次電池で可逆性がよい、起電力が約3.7 V と大きい、軽量・コンパクト。", "star": 1, "svg": ""}, {"q": "リチウムイオン電池を放電するとき、Li⁺ と e⁻ の移動の向きは。", "choices": ["Li⁺ は負極→正極、e⁻ は導線を負極→正極", "Li⁺ は正極→負極、e⁻ は導線を負極→正極", "Li⁺ は負極→正極、e⁻ は導線を正極→負極", "Li⁺ は正極→負極、e⁻ は導線を正極→負極"], "a": "Li⁺ は負極→正極、e⁻ は導線を負極→正極", "note": "充電のときは、どちらも逆向きになる。", "star": 0, "svg": ""}, {"q": "リチウムイオン電池の発明者の一人として、2019年にノーベル化学賞を受賞したのは。", "choices": ["吉野彰", "白川英樹", "野依良治", "田中耕一"], "a": "吉野彰", "note": "", "star": 0, "svg": ""}]}, {"title": "5. 標準電極電位（電気化学8）", "group": "電池", "items": [{"q": "標準電極電位 E⁰ とは何か。", "choices": ["金属をその陽イオンの水溶液（1 mol/L）に浸して電極としたとき、標準水素電極との間に生じた電位差", "金属を純水に浸したときに、水との間に生じる電位差", "2種類の金属を導線でつないだときに流れる電流の大きさ", "金属 1 mol が溶けるときに出入りする熱量"], "a": "金属をその陽イオンの水溶液（1 mol/L）に浸して電極としたとき、標準水素電極との間に生じた電位差", "note": "E⁰ が低い金属から順に並べたものがイオン化列。", "star": 0, "svg": ""}, {"q": "標準電極電位が負の金属について正しいものは。", "choices": ["金属が電子を失う酸化反応が自発的に起こる（還元する力が強い）", "金属イオンが電子を受け取る還元反応が自発的に起こる（酸化力が強い）", "酸化反応も還元反応もまったく起こらない", "水素よりもイオン化傾向が小さい"], "a": "金属が電子を失う酸化反応が自発的に起こる（還元する力が強い）", "note": "正の金属では、金属イオンが電子を受け取る還元反応が自発的に起こる。", "star": 0, "svg": ""}, {"q": "E⁰ が 0.000 V と決められている電極反応は。", "choices": ["2H⁺ ＋ 2e⁻ ⇄ H₂", "Cu²⁺ ＋ 2e⁻ ⇄ Cu", "Zn²⁺ ＋ 2e⁻ ⇄ Zn", "Li⁺ ＋ e⁻ ⇄ Li"], "a": "2H⁺ ＋ 2e⁻ ⇄ H₂", "note": "標準水素電極（SHE）の電位を 0 とする。", "star": 0, "svg": ""}, {"q": "Cu²⁺ ＋ 2e⁻ ⇄ Cu の E⁰ は。", "choices": ["＋0.337 V", "−0.763 V", "−0.337 V", "＋0.763 V"], "a": "＋0.337 V", "note": "", "star": 0, "svg": ""}, {"q": "Zn²⁺ ＋ 2e⁻ ⇄ Zn の E⁰ は。", "choices": ["−0.763 V", "＋0.763 V", "−0.337 V", "＋0.337 V"], "a": "−0.763 V", "note": "", "star": 0, "svg": ""}, {"q": "電極反応の書き方として正しいものは。", "choices": ["還元反応として、電子を受け取る形で書く（酸化体 ＋ e⁻ ⇄ 還元体）", "酸化反応として、電子を放出する形で書く（還元体 ⇄ 酸化体 ＋ e⁻）", "電子を省略して、イオンと単体だけで書く", "金属を左辺、水素を右辺に書く"], "a": "還元反応として、電子を受け取る形で書く（酸化体 ＋ e⁻ ⇄ 還元体）", "note": "右向きに進む場合は正、左向きに進む場合は負の符号をつける。", "star": 0, "svg": ""}, {"q": "電極の半反応式を逆向きに書くと、E⁰ はどうなるか。", "choices": ["E⁰ の符号も逆になる", "E⁰ の値が2倍になる", "E⁰ は 0 になる", "E⁰ の符号も値も変わらない"], "a": "E⁰ の符号も逆になる", "note": "", "star": 0, "svg": ""}, {"q": "電極の半反応式を整数倍すると、E⁰ はどうなるか。", "choices": ["E⁰ の値は変わらない", "E⁰ の値もその整数倍になる", "E⁰ の符号が逆になる", "E⁰ の値はその整数分の1になる"], "a": "E⁰ の値は変わらない", "note": "", "star": 0, "svg": ""}, {"q": "Cu²⁺/Cu の E⁰＝＋0.337 V、Zn²⁺/Zn の E⁰＝−0.763 V から求めた、ダニエル電池の起電力は約何 V か。", "choices": ["約1.1 V", "約0.43 V", "約0.34 V", "約0.76 V"], "a": "約1.1 V", "note": "0.337 −（−0.763）＝ 1.100 V。", "star": 0, "svg": ""}]}, {"title": "6. 電池の練習問題（電気化学9〜10）", "group": "電池", "items": [{"q": "【練習1】金属Aの板を入れたAの硫酸塩水溶液と、金属Bの板を入れたBの硫酸塩水溶液を素焼き板で仕切った電池がある。全体の反応は A ＋ B²⁺ → A²⁺ ＋ B で表される。この電池に関する記述として誤りを含むものは。（2022本試）", "choices": ["2 mol の金属Aが反応したときに、1 mol の電子が電球を流れる", "金属Aの板は負極としてはたらいている", "反応によって、B²⁺ が還元される", "反応の進行にともない、金属Bの板の質量は増加する"], "a": "2 mol の金属Aが反応したときに、1 mol の電子が電球を流れる", "note": "A → A²⁺ ＋ 2e⁻ なので、2 mol の A が反応すると 4 mol の電子が流れる。", "star": 1, "svg": ""}, {"q": "【練習2】ダニエル電池（中心に亜鉛の電極A、まわりに硫酸亜鉛水溶液、素焼き容器、硫酸銅(Ⅱ)水溶液、外側に銅製容器B）を放電させた。次の a〜d の正誤の組み合わせは。（Zn＝65.4）　a 正極の活物質は銅製容器の銅である　b 電流はBからAに向かって導線を流れる　c 素焼き容器の役割はイオンの選択的な透過性にある　d 0.020 mol の電子が流れると、Aは約1.3 g 軽くなる（2013自治医科大）", "choices": ["a 誤・b 正・c 誤・d 誤", "a 誤・b 誤・c 正・d 誤", "a 正・b 誤・c 誤・d 正", "a 正・b 誤・c 正・d 誤", "a 誤・b 正・c 誤・d 正"], "a": "a 誤・b 正・c 誤・d 誤", "note": "a：正極活物質は Cu²⁺。b：電流は正極（銅B）→負極（亜鉛A）で正。c：素焼きは溶液が混ざるのを防ぎイオンを通すもので、選んで通すのではない。d：電子 0.020 mol で Zn 0.010 mol ＝ 0.654 g 軽くなる。", "star": 1, "svg": ""}, {"q": "【練習3】起電力が最も大きい電池は。（電解質の濃度はすべて同じ。‖ は溶液間の隔膜）", "choices": ["Zn | ZnSO₄aq ‖ CuSO₄aq | Cu", "Zn | ZnSO₄aq ‖ FeSO₄aq | Fe", "Zn | ZnSO₄aq ‖ NiSO₄aq | Ni", "Ni | NiSO₄aq ‖ CuSO₄aq | Cu"], "a": "Zn | ZnSO₄aq ‖ CuSO₄aq | Cu", "note": "イオン化傾向（E⁰）の差が最も大きい組み合わせ。E⁰：Zn −0.763、Fe −0.44、Ni −0.257、Cu ＋0.337。", "star": 1, "svg": ""}, {"q": "【練習4】鉛蓄電池に関する記述として正しいものは。", "choices": ["鉛蓄電池は放電するにつれて、両極の表面が白くなる", "鉛蓄電池は放電するにつれて、負極の質量が減少する", "鉛蓄電池は放電するにつれて、電解液の濃度が高くなる", "鉛蓄電池を放電させるとき、正極で酸化反応が起こる", "鉛蓄電池を充電すると、一方の電極は鉛に、他方の電極は塩化鉛になる"], "a": "鉛蓄電池は放電するにつれて、両極の表面が白くなる", "note": "両極に白色の PbSO₄ ができる。負極は Pb → PbSO₄ で質量が増える。電解液はうすくなる。正極では還元反応。充電すると Pb と PbO₂ にもどる。", "star": 1, "svg": ""}, {"q": "【練習5】燃料電池に関する記述として誤りを含むものは。", "choices": ["反応に使われる水素と酸素の、0℃・1.013×10⁵ Pa における体積は等しい", "水素と酸素の化学反応にともなって生じるエネルギーを電気エネルギーとして取り出している", "水素が負極、酸素が正極で反応している", "濃いリン酸水溶液を電解液に用いるものがある", "電池全体で考えると、放電で生じる物質は、原則として水のみである"], "a": "反応に使われる水素と酸素の、0℃・1.013×10⁵ Pa における体積は等しい", "note": "2H₂ ＋ O₂ → 2H₂O なので、体積の比は H₂ : O₂ ＝ 2 : 1。", "star": 1, "svg": ""}, {"q": "【練習6】身のまわりの電池に関する記述で、「　」の部分に誤りを含むものは。（2018本試）", "choices": ["リチウムイオン電池は、負極に Li⁺ を含む黒鉛を用いた「一次電池」であり、軽量であるため、ノート型パソコンや携帯電話などに使用されている", "アルカリマンガン乾電池は、「正極に MnO₂」、負極に Zn を用いた電池であり、日常的に広く使用されている", "鉛蓄電池は、「電解液に希硫酸」を用いた電池であり、自動車のバッテリーに使用されている", "酸化銀電池（銀電池）は、「正極に Ag₂O」を用いた電池であり、一定の電圧が長く持続するので、腕時計などに使用されている"], "a": "リチウムイオン電池は、負極に Li⁺ を含む黒鉛を用いた「一次電池」であり、軽量であるため、ノート型パソコンや携帯電話などに使用されている", "note": "リチウムイオン電池は二次電池。", "star": 1, "svg": ""}, {"q": "【練習7】放電時の両極の反応が 正極 O₂ ＋ 4H⁺ ＋ 4e⁻ → 2H₂O、負極 H₂ → 2H⁺ ＋ 2e⁻ で表される燃料電池がある。2.0 mol の電子が流れたときに、生成する水の質量と、消費される水素の質量は。（H＝1.0、O＝16。流れた電子はすべて水の生成に使われる）（2021本試）", "choices": ["水 18 g・水素 2.0 g", "水 9.0 g・水素 1.0 g", "水 36 g・水素 4.0 g", "水 18 g・水素 1.0 g", "水 36 g・水素 2.0 g"], "a": "水 18 g・水素 2.0 g", "note": "電子 2.0 mol → H₂ 1.0 mol（2.0 g）消費、H₂O 1.0 mol（18 g）生成。", "star": 1, "svg": ""}]}, {"title": "7. 電気分解とその反応（電気化学11〜12）", "group": "電気分解", "items": [{"q": "電気分解とは何か。", "choices": ["電気エネルギーを使って、強制的に逆反応を起こすこと", "酸化還元反応によって生じる化学エネルギーを、電気エネルギーとして取り出すこと", "物質に熱を加えて融かすこと", "物質を水に溶かして陽イオンと陰イオンに分けること"], "a": "電気エネルギーを使って、強制的に逆反応を起こすこと", "note": "電池の逆。", "star": 1, "svg": ""}, {"q": "固体の CuCl₂ に水を加えて、イオンが動ける状態にすることを何というか。", "choices": ["溶解", "融解", "析出", "中和"], "a": "溶解", "note": "熱を加えて融かすのは融解。", "star": 0, "svg": ""}, {"q": "固体の CuCl₂ に熱を加えて融かし、イオンが動ける状態にすることを何というか。", "choices": ["融解", "溶解", "析出", "蒸発"], "a": "融解", "note": "", "star": 0, "svg": ""}, {"q": "水を電気分解するときに、Na₂SO₄ などを溶かす理由は。", "choices": ["水は電気を通さないので、電解質を溶かしてイオンによる電気伝導体にするため", "Na⁺ を陰極に析出させるため", "SO₄²⁻ を陽極で分解させるため", "水が分解されないようにするため"], "a": "水は電気を通さないので、電解質を溶かしてイオンによる電気伝導体にするため", "note": "Na⁺ と SO₄²⁻ は電気分解されないイオン。", "star": 1, "svg": ""}, {"q": "電気分解では、電源を入れ、電圧を何以上にするか。", "choices": ["分解電圧", "起電力", "標準電極電位", "電気素量"], "a": "分解電圧", "note": "電気分解のしくみ：①イオンによる電気伝導体にする ②回路をつくる ③電源を入れ、分解電圧以上にする。", "star": 0, "svg": ""}, {"q": "陰極とは。", "choices": ["電源の負極 ⊖ につないだ電極（電子が送り込まれる）", "電源の正極 ⊕ につないだ電極（電子が吸い上げられる）", "電池で、電子が放出される側の極", "電池で、電子が流れ込む側の極"], "a": "電源の負極 ⊖ につないだ電極（電子が送り込まれる）", "note": "陰極では還元反応が起こる。", "star": 1, "svg": ""}, {"q": "陽極とは。", "choices": ["電源の正極 ⊕ につないだ電極（電子が吸い上げられる）", "電源の負極 ⊖ につないだ電極（電子が送り込まれる）", "電池で、電子が流れ込む側の極", "電池で、電子が放出される側の極"], "a": "電源の正極 ⊕ につないだ電極（電子が吸い上げられる）", "note": "陽極では酸化反応が起こる。", "star": 1, "svg": ""}, {"q": "陰極での反応のしかたとして正しいものは。", "choices": ["陽イオンのうち、イオン化傾向の小さい順に e⁻ を受け取る", "陽イオンのうち、イオン化傾向の大きい順に e⁻ を受け取る", "陰イオンが e⁻ を放出する", "電極の金属が陽イオンになって溶け出す"], "a": "陽イオンのうち、イオン化傾向の小さい順に e⁻ を受け取る", "note": "Aⁿ⁺ ＋ ne⁻ → A（還元）。", "star": 1, "svg": ""}, {"q": "水溶液中では析出しない（かわりに H₂O が電子を受け取る）陽イオンの組み合わせは。", "choices": ["Li⁺・K⁺・Ca²⁺・Na⁺・Mg²⁺・Al³⁺", "Zn²⁺・Fe²⁺・Ni²⁺・Sn²⁺・Pb²⁺", "Cu²⁺・Hg²⁺・Ag⁺", "Na⁺・Cu²⁺・Ag⁺"], "a": "Li⁺・K⁺・Ca²⁺・Na⁺・Mg²⁺・Al³⁺", "note": "Zn²⁺〜Pb²⁺ は条件によって析出、(H⁺)・Cu²⁺・Hg²⁺・Ag⁺ は析出する。", "star": 1, "svg": ""}, {"q": "Na⁺ などイオン化傾向の大きい陽イオンしかない水溶液で、陰極で起こる反応は。", "choices": ["2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "note": "H₂O が電子を受け取り、H₂ が発生する。", "star": 1, "svg": ""}, {"q": "Zn²⁺・Fe²⁺・Ni²⁺・Sn²⁺・Pb²⁺ は、水溶液の電気分解の陰極でどうなるか。", "choices": ["条件によって析出する", "必ず析出する", "水溶液中では析出しない", "陽極で析出する"], "a": "条件によって析出する", "note": "", "star": 0, "svg": ""}, {"q": "陽極で、陽極板が溶けない安定電極に使われる物質の組み合わせは。", "choices": ["Pt・Au・C", "Cu・Ag・Fe", "Zn・Fe・Ni", "Pt・Cu・Fe"], "a": "Pt・Au・C", "note": "白金・金・炭素。", "star": 1, "svg": ""}, {"q": "陽極（安定電極）で、水溶液にハロゲン化物イオン Cl⁻ があるときの反応は。", "choices": ["2Cl⁻ → Cl₂ ＋ 2e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "Cl₂ ＋ 2e⁻ → 2Cl⁻"], "a": "2Cl⁻ → Cl₂ ＋ 2e⁻", "note": "", "star": 1, "svg": ""}, {"q": "ハロゲン化物イオンの、陽極での酸化されやすさの順は。", "choices": ["I⁻ ＞ Br⁻ ＞ Cl⁻", "Cl⁻ ＞ Br⁻ ＞ I⁻", "Br⁻ ＞ I⁻ ＞ Cl⁻", "Cl⁻ ＞ I⁻ ＞ Br⁻"], "a": "I⁻ ＞ Br⁻ ＞ Cl⁻", "note": "", "star": 0, "svg": ""}, {"q": "陽極（安定電極）で、水溶液が塩基性（OH⁻ あり）のときの反応は。", "choices": ["4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "2Cl⁻ → Cl₂ ＋ 2e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻"], "a": "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "note": "", "star": 1, "svg": ""}, {"q": "陽極（安定電極）で、水溶液に NO₃⁻・SO₄²⁻ があるとき（中性・酸性）の反応は。", "choices": ["2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2Cl⁻ → Cl₂ ＋ 2e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻"], "a": "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "note": "NO₃⁻・SO₄²⁻ は分解されず、H₂O が分解される。", "star": 1, "svg": ""}, {"q": "陽極板が Pt・Au・C（安定電極）以外の金属のとき、陽極ではどうなるか。", "choices": ["陽極板から電子が奪われ、陽極板がとける（M → Mⁿ⁺ ＋ ne⁻）", "陽極板の表面に金属が析出する", "水溶液中の陰イオンにかかわらず、O₂ が発生する", "水溶液中の陰イオンにかかわらず、Cl₂ が発生する"], "a": "陽極板から電子が奪われ、陽極板がとける（M → Mⁿ⁺ ＋ ne⁻）", "note": "", "star": 1, "svg": ""}]}, {"title": "8. 電気分解の練習（電気化学13〜14）", "group": "電気分解", "items": [{"q": "塩化銅(Ⅱ) CuCl₂ 水溶液（電極 Pt）の電気分解で、陰極で起こる反応は。", "choices": ["Cu²⁺ ＋ 2e⁻ → Cu", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "2H⁺ ＋ 2e⁻ → H₂", "2Cl⁻ → Cl₂ ＋ 2e⁻"], "a": "Cu²⁺ ＋ 2e⁻ → Cu", "note": "Cu²⁺ はイオン化傾向が小さいので析出する。", "star": 1, "svg": ""}, {"q": "塩化銅(Ⅱ) CuCl₂ 水溶液（電極 Pt）の電気分解で、陽極で起こる反応は。", "choices": ["2Cl⁻ → Cl₂ ＋ 2e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "Cu → Cu²⁺ ＋ 2e⁻"], "a": "2Cl⁻ → Cl₂ ＋ 2e⁻", "note": "ハロゲン（Cl⁻）があるので Cl₂ が発生。", "star": 1, "svg": ""}, {"q": "硫酸銅(Ⅱ) CuSO₄ 水溶液（電極 Pt）の電気分解で、陰極で起こる反応は。", "choices": ["Cu²⁺ ＋ 2e⁻ → Cu", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "2H⁺ ＋ 2e⁻ → H₂", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻"], "a": "Cu²⁺ ＋ 2e⁻ → Cu", "note": "", "star": 1, "svg": ""}, {"q": "硫酸銅(Ⅱ) CuSO₄ 水溶液（電極 Pt）の電気分解で、陽極で起こる反応は。", "choices": ["2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "Cu → Cu²⁺ ＋ 2e⁻", "Cu²⁺ ＋ 2e⁻ → Cu"], "a": "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "note": "SO₄²⁻ は分解されず、H₂O が分解されて O₂ が発生。", "star": 1, "svg": ""}, {"q": "硫酸ナトリウム Na₂SO₄ 水溶液（電極 Pt）の電気分解で、陰極で起こる反応は。", "choices": ["2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "note": "Na⁺ は水溶液中では析出しないので、H₂O が電子を受け取る。", "star": 1, "svg": ""}, {"q": "硫酸ナトリウム Na₂SO₄ 水溶液（電極 Pt）の電気分解で、陽極で起こる反応は。", "choices": ["2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na"], "a": "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "note": "中性なので H₂O が分解される。", "star": 1, "svg": ""}, {"q": "水酸化ナトリウム NaOH 水溶液（電極 Pt）の電気分解で、陰極で起こる反応は。", "choices": ["2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na", "2H⁺ ＋ 2e⁻ → H₂", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "note": "", "star": 1, "svg": ""}, {"q": "水酸化ナトリウム NaOH 水溶液（電極 Pt）の電気分解で、陽極で起こる反応は。", "choices": ["4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na"], "a": "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "note": "塩基性（OH⁻ あり）なので 4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻。", "star": 1, "svg": ""}, {"q": "硫酸銅(Ⅱ) CuSO₄ 水溶液（電極 Cu 板）の電気分解で、陰極で起こる反応は。", "choices": ["Cu²⁺ ＋ 2e⁻ → Cu", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Cu → Cu²⁺ ＋ 2e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻"], "a": "Cu²⁺ ＋ 2e⁻ → Cu", "note": "", "star": 1, "svg": ""}, {"q": "硫酸銅(Ⅱ) CuSO₄ 水溶液（電極 Cu 板）の電気分解で、陽極で起こる反応は。", "choices": ["Cu → Cu²⁺ ＋ 2e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "Cu²⁺ ＋ 2e⁻ → Cu"], "a": "Cu → Cu²⁺ ＋ 2e⁻", "note": "陽極が Cu（安定電極ではない）なので、陽極板がとける。", "star": 1, "svg": ""}, {"q": "塩化ナトリウム NaCl 水溶液（陽極 C・陰極 Fe）の電気分解で、陰極で起こる反応は。", "choices": ["2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na", "2Cl⁻ → Cl₂ ＋ 2e⁻", "Fe → Fe²⁺ ＋ 2e⁻"], "a": "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "note": "Na⁺ は析出しないので H₂ が発生。", "star": 1, "svg": ""}, {"q": "塩化ナトリウム NaCl 水溶液（陽極 C・陰極 Fe）の電気分解で、陽極で起こる反応は。", "choices": ["2Cl⁻ → Cl₂ ＋ 2e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻"], "a": "2Cl⁻ → Cl₂ ＋ 2e⁻", "note": "陽極は炭素（安定電極）。Cl₂ が発生。", "star": 1, "svg": ""}]}, {"title": "9. 電気分解の応用（電気化学15〜16）", "group": "電気分解", "items": [{"q": "イオン交換膜法は、何を製造する方法か。", "choices": ["水酸化ナトリウム NaOH", "銅 Cu", "アルミニウム Al", "硫酸 H₂SO₄"], "a": "水酸化ナトリウム NaOH", "note": "塩化ナトリウム NaCl 水溶液を電気分解する。", "star": 1, "svg": ""}, {"q": "イオン交換膜法の陽極（炭素）で起こる反応は。", "choices": ["2Cl⁻ → Cl₂ ＋ 2e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻"], "a": "2Cl⁻ → Cl₂ ＋ 2e⁻", "note": "", "star": 1, "svg": ""}, {"q": "イオン交換膜法の陰極（鉄）で起こる反応は。", "choices": ["2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Na⁺ ＋ e⁻ → Na", "2Cl⁻ → Cl₂ ＋ 2e⁻", "Fe → Fe²⁺ ＋ 2e⁻"], "a": "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "note": "", "star": 1, "svg": ""}, {"q": "イオン交換膜法の全体の反応は。", "choices": ["2NaCl ＋ 2H₂O → H₂ ＋ Cl₂ ＋ 2NaOH", "2NaCl → 2Na ＋ Cl₂", "NaCl ＋ H₂O → NaOH ＋ HCl", "2H₂O → 2H₂ ＋ O₂"], "a": "2NaCl ＋ 2H₂O → H₂ ＋ Cl₂ ＋ 2NaOH", "note": "", "star": 1, "svg": ""}, {"q": "陽イオン交換膜とは、どのような膜か。", "choices": ["陽イオンのみ通す膜", "陰イオンのみ通す膜", "水分子のみ通す膜", "イオンも水も通さない膜"], "a": "陽イオンのみ通す膜", "note": "陽極室の Na⁺ が膜を通って陰極室へ移動する。", "star": 0, "svg": ""}, {"q": "イオン交換膜法での陽イオン交換膜の役割は。", "choices": ["陰極室の OH⁻ が陽極室に入らないようにし、陽極室の Cl⁻ が陰極室に混入するのを防ぐ", "陽極室の Na⁺ が陰極室に移動するのを防ぐ", "陰極室の H₂O が陽極室に移動するのを防ぐ", "陽極の Cl₂ と陰極の H₂ を混ぜて反応させる"], "a": "陰極室の OH⁻ が陽極室に入らないようにし、陽極室の Cl⁻ が陰極室に混入するのを防ぐ", "note": "① 陰極室で生成した OH⁻ が拡散して陽極室に入り込まないようにする ② 陽極室から Cl⁻ が陰極室に混入して不純物となるのを防ぐ。", "star": 1, "svg": ""}, {"q": "イオン交換膜法で、NaOH 水溶液が得られるのはどこか。", "choices": ["陰極室（Na⁺ が膜を通って移動してくる）", "陽極室（OH⁻ が膜を通って移動してくる）", "陰極室（Cl⁻ が膜を通って移動してくる）", "陽極室（Na⁺ がそのまま残る）"], "a": "陰極室（Na⁺ が膜を通って移動してくる）", "note": "陰極室で生じた OH⁻ と、膜を通ってきた Na⁺ で NaOH になる。陽極室からは薄い食塩水が出る。", "star": 1, "svg": ""}, {"q": "イオン交換膜法で陰極室に入れる水が、実際には希 NaOH 水溶液である理由は。", "choices": ["純水では電気を通さないから", "純水だと陰極で Cl₂ が発生するから", "NaOH が触媒としてはたらくから", "純水だと陽イオン交換膜がとけるから"], "a": "純水では電気を通さないから", "note": "", "star": 0, "svg": ""}, {"q": "陰極に水銀 Hg を用いて NaOH を製造する方法を何というか。", "choices": ["水銀法", "隔膜法", "イオン交換膜法", "溶融塩電解"], "a": "水銀法", "note": "環境への影響や生成物の純度を考え、日本ではイオン交換膜法が使われることが多い。", "star": 0, "svg": ""}, {"q": "陰極室と陽極室を石綿（アスベスト）の隔膜で区切って NaOH を製造する方法を何というか。", "choices": ["隔膜法", "水銀法", "イオン交換膜法", "電解精錬"], "a": "隔膜法", "note": "", "star": 0, "svg": ""}, {"q": "ボーキサイトから純粋な酸化アルミニウムを取り出すときにも利用される物質は。", "choices": ["水酸化ナトリウム NaOH", "氷晶石 Na₃AlF₆", "硫酸銅(Ⅱ) CuSO₄", "塩化ナトリウム NaCl"], "a": "水酸化ナトリウム NaOH", "note": "NaOH はセッケン・紙・化学繊維の製造などにも使われる。", "star": 0, "svg": ""}, {"q": "物体の表面に、他の金属を薄く付着させる操作を何というか。", "choices": ["電気めっき", "電解精錬", "溶融塩電解", "イオン交換膜法"], "a": "電気めっき", "note": "クロムめっき・金めっき・ニッケルめっきなど。", "star": 0, "svg": ""}, {"q": "電気めっきを行う目的は。", "choices": ["下地の金属を保護して腐食を抑えたり、装飾用として価値を高めたりするため", "下地の金属を溶かして取り除くため", "物体に電気を通さないようにするため", "めっき材料の金属を純粋にするため"], "a": "下地の金属を保護して腐食を抑えたり、装飾用として価値を高めたりするため", "note": "", "star": 0, "svg": ""}, {"q": "電気めっきで、めっきする物は電源のどちらにつなぐか。", "choices": ["電源の負極につないで陰極にする（陽イオンが還元されて付着する）", "電源の正極につないで陽極にする（陽イオンが還元されて付着する）", "電源の負極につないで陰極にする（陰イオンが酸化されて付着する）", "電源の正極につないで陽極にする（めっきする物が溶け出して付着する）"], "a": "電源の負極につないで陰極にする（陽イオンが還元されて付着する）", "note": "プリントの図では、めっき材料の溶液の陽イオン ⊕ が、めっきする物に向かって移動している。", "star": 0, "svg": ""}, {"q": "電解精錬で、粗銅板と純銅板はそれぞれ何極にするか。", "choices": ["粗銅板を陽極、純銅板を陰極", "粗銅板を陰極、純銅板を陽極", "粗銅板も純銅板も陽極", "粗銅板も純銅板も陰極"], "a": "粗銅板を陽極、純銅板を陰極", "note": "硫酸銅(Ⅱ) CuSO₄ 水溶液中で、交互に並べて電気分解する。", "star": 1, "svg": ""}, {"q": "電解精錬の陽極（粗銅）で起こる反応は。", "choices": ["Cu → Cu²⁺ ＋ 2e⁻", "Cu²⁺ ＋ 2e⁻ → Cu", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "Cu → Cu²⁺ ＋ 2e⁻", "note": "陰極（純銅）では Cu²⁺ ＋ 2e⁻ → Cu。", "star": 1, "svg": ""}, {"q": "電解精錬でかける電圧は、およそ何 V か。", "choices": ["約0.3 V", "約1.1 V", "約1.5 V", "約12 V"], "a": "約0.3 V", "note": "", "star": 0, "svg": ""}, {"q": "電解精錬で、粗銅中の Ni など Cu よりイオン化傾向が大きい金属はどうなるか。", "choices": ["陽イオンとなって溶け出す", "陽極の下に沈殿する", "陰極に銅といっしょに析出する", "気体となって発生する"], "a": "陽イオンとなって溶け出す", "note": "", "star": 1, "svg": ""}, {"q": "電解精錬で、粗銅中の Ag・Au など Cu よりイオン化傾向が小さい金属はどうなるか。", "choices": ["陽極の下に沈殿する（陽極泥）", "陽イオンとなって溶け出す", "陰極に銅といっしょに析出する", "気体となって発生する"], "a": "陽極の下に沈殿する（陽極泥）", "note": "", "star": 1, "svg": ""}, {"q": "電解精錬で陽極の下に沈殿したものを何というか。", "choices": ["陽極泥", "氷晶石", "ボーキサイト", "アルミナ"], "a": "陽極泥", "note": "", "star": 0, "svg": ""}, {"q": "Li・K・Ca・Na・Mg・Al の単体を、水溶液の電気分解ではなく溶融塩電解で得る理由は。", "choices": ["イオン化傾向が大きく、その塩の水溶液の電気分解では析出しないから", "イオン化傾向が小さく、水溶液中ではすぐに析出してしまうから", "水に溶けない塩しかつくらないから", "融点が低く、すぐに融けてしまうから"], "a": "イオン化傾向が大きく、その塩の水溶液の電気分解では析出しないから", "note": "化合物を高温にして融解させ、イオンが動ける状態にして電気分解する。", "star": 1, "svg": ""}, {"q": "溶融塩電解の別の呼び方は。", "choices": ["融解塩電解", "電解精錬", "イオン交換膜法", "隔膜法"], "a": "融解塩電解", "note": "", "star": 0, "svg": ""}, {"q": "アルミニウムの製造の流れとして正しいものは。", "choices": ["ボーキサイト → アルミナ → アルミニウム", "アルミナ → ボーキサイト → アルミニウム", "氷晶石 → アルミナ → アルミニウム", "ボーキサイト → 氷晶石 → アルミニウム"], "a": "ボーキサイト → アルミナ → アルミニウム", "note": "アルミナ → アルミニウムが溶融塩電解。", "star": 1, "svg": ""}, {"q": "アルミナ（純粋な酸化アルミニウム）の化学式は。", "choices": ["Al₂O₃", "Al₂O₃・nH₂O", "Na₃AlF₆", "AlCl₃"], "a": "Al₂O₃", "note": "Al₂O₃・nH₂O はボーキサイト、Na₃AlF₆ は氷晶石。", "star": 0, "svg": ""}, {"q": "氷晶石（ヘキサフルオロアルミン酸ナトリウム）の化学式は。", "choices": ["Na₃AlF₆", "Al₂O₃", "Al₂O₃・nH₂O", "LiPF₆"], "a": "Na₃AlF₆", "note": "", "star": 0, "svg": ""}, {"q": "アルミニウムの溶融塩電解で、氷晶石を加える理由は。", "choices": ["アルミナの融点（2054℃）を約960℃まで下げるため", "アルミナの融点を約2054℃まで上げるため", "陽極の炭素が消費されるのを防ぐため", "アルミナを水に溶かすため"], "a": "アルミナの融点（2054℃）を約960℃まで下げるため", "note": "", "star": 1, "svg": ""}, {"q": "アルミニウムの溶融塩電解で、陰極で起こる反応は。", "choices": ["Al³⁺ ＋ 3e⁻ → Al", "C ＋ O²⁻ → CO ＋ 2e⁻", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "Al → Al³⁺ ＋ 3e⁻"], "a": "Al³⁺ ＋ 3e⁻ → Al", "note": "融解したアルミニウムが取り出される。", "star": 1, "svg": ""}, {"q": "アルミニウムの溶融塩電解で、陽極で起こる反応は。", "choices": ["C ＋ O²⁻ → CO ＋ 2e⁻（C ＋ 2O²⁻ → CO₂ ＋ 4e⁻）", "Al³⁺ ＋ 3e⁻ → Al", "2O²⁻ → O₂ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "C ＋ O²⁻ → CO ＋ 2e⁻（C ＋ 2O²⁻ → CO₂ ＋ 4e⁻）", "note": "陽極の炭素が O²⁻ と反応して CO・CO₂ になる。", "star": 1, "svg": ""}, {"q": "アルミニウムの溶融塩電解で、炭素陽極はどうなるか。", "choices": ["消費される", "変化しない", "Al が析出して太くなる", "氷晶石に変わる"], "a": "消費される", "note": "陽極の C が CO・CO₂ になるため。", "star": 0, "svg": ""}]}, {"title": "10. 電気分解の量的関係・計算（電気化学17〜19）", "group": "量的関係・計算", "items": [{"q": "Cu²⁺ ＋ 2e⁻ → Cu で、2 mol の電子が流れると、何 mol の銅が生じるか。", "choices": ["1 mol", "2 mol", "0.5 mol", "4 mol"], "a": "1 mol", "note": "", "star": 1, "svg": ""}, {"q": "ファラデーの法則とは。", "choices": ["電極で変化する物質の量は、流した電気量（C）に比例する", "電極で変化する物質の量は、流した電流（A）に反比例する", "電極で変化する物質の量は、かけた電圧（V）に比例する", "電極で変化する物質の量は、電気分解した時間に反比例する"], "a": "電極で変化する物質の量は、流した電気量（C）に比例する", "note": "", "star": 1, "svg": ""}, {"q": "電気量を求める式は。", "choices": ["電気量（C）＝ 電流（A）× 時間（s）", "電気量（C）＝ 電流（A）÷ 時間（s）", "電気量（C）＝ 電圧（V）× 時間（s）", "電気量（C）＝ 電流（A）× 時間（分）"], "a": "電気量（C）＝ 電流（A）× 時間（s）", "note": "時間は秒（s）にする。", "star": 1, "svg": ""}, {"q": "1 C（クーロン）とは。", "choices": ["1 A の電流を 1 秒流したときに運ばれる電気量", "1 A の電流を 1 分流したときに運ばれる電気量", "電子 1 mol が持つ電気量", "電子 1 個が持つ電気量"], "a": "1 A の電流を 1 秒流したときに運ばれる電気量", "note": "", "star": 0, "svg": ""}, {"q": "ファラデー定数とは。", "choices": ["電子 e⁻ 1 mol が持つ電気量", "電子 e⁻ 1 個が持つ電気量", "1 A の電流を 1 秒流したときに運ばれる電気量", "1 mol の物質を電気分解するのに必要な電圧"], "a": "電子 e⁻ 1 mol が持つ電気量", "note": "F ＝ e × N_A（電気素量 × アボガドロ定数）。", "star": 1, "svg": ""}, {"q": "ファラデー定数 F の値は。", "choices": ["9.65×10⁴ C/mol", "1.602×10⁻¹⁹ C", "6.02×10²³ /mol", "9.65×10³ C/mol"], "a": "9.65×10⁴ C/mol", "note": "96500 C/mol。1.602×10⁻¹⁹ C は電気素量、6.02×10²³ /mol はアボガドロ定数。", "star": 1, "svg": ""}, {"q": "F ＝ e × N_A の e（1.602×10⁻¹⁹ C、電子1個が持つ電気量の絶対値）を何というか。", "choices": ["電気素量", "アボガドロ定数", "ファラデー定数", "標準電極電位"], "a": "電気素量", "note": "", "star": 0, "svg": ""}, {"q": "実際に流れた e⁻ の物質量（mol）を求める式は。", "choices": ["電流（A）× 時間（s）÷ 9.65×10⁴", "電流（A）× 時間（s）× 9.65×10⁴", "電流（A）÷ 時間（s）÷ 9.65×10⁴", "電流（A）× 時間（s）÷ 6.02×10²³"], "a": "電流（A）× 時間（s）÷ 9.65×10⁴", "note": "", "star": 1, "svg": ""}, {"q": "直列回路について正しいものは。", "choices": ["電池・電解槽を流れる e⁻ の物質量（電気量）はすべて同じ", "電池・電解槽を流れる e⁻ の物質量（電気量）を合計すると、全体の値になる", "電池・電解槽を流れる e⁻ の物質量は、電解槽の数で割った値になる", "電池・電解槽を流れる e⁻ の物質量は、電極の大きさに比例する"], "a": "電池・電解槽を流れる e⁻ の物質量（電気量）はすべて同じ", "note": "電池内・電解槽内の両極にも、同じ物質量の e⁻ が流れる。", "star": 1, "svg": ""}, {"q": "並列回路について正しいものは。", "choices": ["電池・電解槽を流れる e⁻ の物質量（電気量）を合計すると、全体の値になる", "電池・電解槽を流れる e⁻ の物質量（電気量）はすべて同じ", "電池・電解槽を流れる e⁻ の物質量は、電解槽の数で割った値になる", "電池・電解槽を流れる e⁻ の物質量は、電極の大きさに比例する"], "a": "電池・電解槽を流れる e⁻ の物質量（電気量）を合計すると、全体の値になる", "note": "プリントの例：2 mol ＋ 3 mol ＝ 5 mol。", "star": 1, "svg": ""}, {"q": "【例題(1)】0.100 A の電流を 20 分間流したとき、流れた電気量は。（有効数字3桁）", "choices": ["1.20×10² C", "2.00 C", "1.20×10¹ C", "1.20×10³ C"], "a": "1.20×10² C", "note": "0.100 A × (20 × 60) s ＝ 120 C。", "star": 1, "svg": ""}, {"q": "【例題(2)】3.86 A の電流をある時間流したところ、0.200 mol の電子が流れた。流した時間は。（F＝9.65×10⁴ C/mol）", "choices": ["5.00×10³ 秒", "5.00×10² 秒", "8.33×10¹ 秒", "7.45×10⁴ 秒"], "a": "5.00×10³ 秒", "note": "電気量 0.200 × 9.65×10⁴ ＝ 1.93×10⁴ C。1.93×10⁴ ÷ 3.86 ＝ 5.00×10³ s。", "star": 1, "svg": ""}, {"q": "【例題(3)】電池から流れた電気量が 1.93 C のとき、流れた電子の物質量は。（F＝9.65×10⁴ C/mol）", "choices": ["2.00×10⁻⁵ mol", "2.00×10⁻⁴ mol", "2.00×10⁻⁶ mol", "1.86×10⁵ mol"], "a": "2.00×10⁻⁵ mol", "note": "1.93 ÷ 9.65×10⁴ ＝ 2.00×10⁻⁵ mol。", "star": 1, "svg": ""}, {"q": "【例題(4)】ダニエル電池を使用したとき、負極の質量が 32.7 g 減少した。流れた電気量は。（Zn＝65.4、F＝9.65×10⁴ C/mol）", "choices": ["9.65×10⁴ C", "4.83×10⁴ C", "1.93×10⁵ C", "9.65×10³ C"], "a": "9.65×10⁴ C", "note": "Zn 32.7 ÷ 65.4 ＝ 0.500 mol。Zn → Zn²⁺ ＋ 2e⁻ なので e⁻ 1.00 mol ＝ 9.65×10⁴ C。", "star": 1, "svg": ""}, {"q": "【練習1(2)】NaOH 水溶液に白金電極を入れ、0.50 A の直流電流を 16 分 5 秒間通じて電気分解した。流れた電気量は。", "choices": ["4.8×10² C", "8.0 C", "9.7×10² C", "2.4×10² C"], "a": "4.8×10² C", "note": "16分5秒 ＝ 965 s。0.50 × 965 ＝ 482.5 ≒ 4.8×10² C。", "star": 1, "svg": ""}, {"q": "【練習1(3)】（NaOH 水溶液・Pt 電極・0.50 A・16 分 5 秒）移動した電子は何 mol か。（F＝9.65×10⁴ C/mol）", "choices": ["5.0×10⁻³ mol", "2.5×10⁻³ mol", "1.0×10⁻² mol", "5.0×10⁻² mol"], "a": "5.0×10⁻³ mol", "note": "482.5 ÷ 9.65×10⁴ ＝ 5.0×10⁻³ mol。", "star": 1, "svg": ""}, {"q": "【練習1(4)】（電子 5.0×10⁻³ mol が流れた NaOH 水溶液の電気分解）陰極で発生した気体は何 mol か。", "choices": ["水素 2.5×10⁻³ mol", "水素 5.0×10⁻³ mol", "酸素 1.3×10⁻³ mol", "水素 1.0×10⁻² mol"], "a": "水素 2.5×10⁻³ mol", "note": "陰極：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻。e⁻ 2 mol で H₂ 1 mol。", "star": 1, "svg": ""}, {"q": "【練習1(5)】（電子 5.0×10⁻³ mol が流れた NaOH 水溶液の電気分解）陽極で発生した気体の質量は。（O＝16）", "choices": ["4.0×10⁻² g", "8.0×10⁻² g", "2.0×10⁻² g", "1.6×10⁻¹ g"], "a": "4.0×10⁻² g", "note": "陽極：4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻。e⁻ 4 mol で O₂ 1 mol。O₂ 1.25×10⁻³ mol × 32 ＝ 4.0×10⁻² g。", "star": 1, "svg": ""}, {"q": "【練習1(5)】（電子 5.0×10⁻³ mol が流れた NaOH 水溶液の電気分解）陽極で発生した気体は、0℃・1.013×10⁵ Pa で何 mL か。（22.4 L/mol）", "choices": ["28 mL", "56 mL", "112 mL", "14 mL"], "a": "28 mL", "note": "O₂ 1.25×10⁻³ mol × 22.4×10³ mL/mol ＝ 28 mL。", "star": 1, "svg": ""}, {"q": "【練習2(1)】硝酸 HNO₃ の水溶液に白金電極を浸して電気分解した。陽極で起こる反応は。", "choices": ["2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻", "2H⁺ ＋ 2e⁻ → H₂", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻"], "a": "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "note": "NO₃⁻ は分解されず、H₂O が分解される。", "star": 1, "svg": ""}, {"q": "【練習2(1)】硝酸 HNO₃ の水溶液に白金電極を浸して電気分解した。陰極で起こる反応は。", "choices": ["2H⁺ ＋ 2e⁻ → H₂", "2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻", "2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻", "4OH⁻ → O₂ ＋ 2H₂O ＋ 4e⁻"], "a": "2H⁺ ＋ 2e⁻ → H₂", "note": "酸性の水溶液なので H⁺ が電子を受け取る。", "star": 1, "svg": ""}, {"q": "【練習2(2)】硝酸の水溶液を白金電極で 32 分 10 秒間電気分解したところ、陽極から 0℃・1.013×10⁵ Pa で 224 mL の気体が発生した。使われた電気量は。（F＝9.65×10⁴ C/mol）", "choices": ["3.86×10³ C", "1.93×10³ C", "9.65×10² C", "7.72×10³ C"], "a": "3.86×10³ C", "note": "O₂ 0.224 ÷ 22.4 ＝ 0.0100 mol。O₂ 1 mol につき e⁻ 4 mol なので e⁻ 0.0400 mol。0.0400 × 9.65×10⁴ ＝ 3.86×10³ C。", "star": 1, "svg": ""}, {"q": "【練習2(2)】（硝酸の水溶液・32 分 10 秒・電気量 3.86×10³ C）流れた電流は。", "choices": ["2.00 A", "1.00 A", "0.500 A", "120 A"], "a": "2.00 A", "note": "32分10秒 ＝ 1930 s。3.86×10³ ÷ 1930 ＝ 2.00 A。", "star": 1, "svg": ""}, {"q": "【練習2(3)】（硝酸の水溶液の電気分解・陽極から O₂ 224 mL）陰極で発生した気体は、0℃・1.013×10⁵ Pa で何 mL か。", "choices": ["448 mL", "224 mL", "112 mL", "896 mL"], "a": "448 mL", "note": "e⁻ 0.0400 mol → H₂ 0.0200 mol ＝ 448 mL。", "star": 1, "svg": ""}, {"q": "【例題（電気化学19）】電解槽①（CuSO₄aq）と②（H₂SO₄aq）を直列につなぎ、それと電解槽③（NaOHaq）を並列につないだ装置（電極はすべて Pt）に、10.0 A の電流を 48 分 15 秒流した。回路全体に流れた電子は何 mol か。（F＝9.65×10⁴ C/mol）", "choices": ["0.300 mol", "0.150 mol", "0.600 mol", "5.00×10⁻³ mol"], "a": "0.300 mol", "note": "48分15秒 ＝ 2895 s。10.0 × 2895 ＝ 28950 C。28950 ÷ 9.65×10⁴ ＝ 0.300 mol。", "star": 1, "svg": ""}, {"q": "【例題（電気化学19）】（全体で e⁻ 0.300 mol）電解槽②の陽極で、0℃・1.013×10⁵ Pa で 1.12 L の気体が発生した。電解槽①・②を流れた電子は何 mol か。", "choices": ["0.200 mol", "0.0500 mol", "0.100 mol", "0.300 mol"], "a": "0.200 mol", "note": "②の陽極：2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻。O₂ 1.12 ÷ 22.4 ＝ 0.0500 mol なので e⁻ 0.200 mol。①と②は直列なので同じ。", "star": 1, "svg": ""}, {"q": "【例題（電気化学19）】（全体で e⁻ 0.300 mol、①・②に 0.200 mol）並列につないだ電解槽③を流れた電子は何 mol か。", "choices": ["0.100 mol", "0.200 mol", "0.300 mol", "0.0500 mol"], "a": "0.100 mol", "note": "並列なので合計が全体の値：0.300 − 0.200 ＝ 0.100 mol。", "star": 1, "svg": ""}, {"q": "【例題(1)（電気化学19）】（電解槽①に e⁻ 0.200 mol）電解槽①の陰極に析出した金属は何 g か。（Cu＝63.5）", "choices": ["6.35 g", "12.7 g", "3.18 g", "9.53 g"], "a": "6.35 g", "note": "Cu²⁺ ＋ 2e⁻ → Cu。e⁻ 0.200 mol で Cu 0.100 mol × 63.5 ＝ 6.35 g。", "star": 1, "svg": ""}, {"q": "【例題(2)（電気化学19）】（電解槽③に e⁻ 0.100 mol）電解槽③の陰極で発生した気体は、0℃・1.013×10⁵ Pa で何 L か。", "choices": ["1.12 L", "2.24 L", "0.560 L", "3.36 L"], "a": "1.12 L", "note": "陰極：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻。e⁻ 0.100 mol で H₂ 0.0500 mol × 22.4 ＝ 1.12 L。", "star": 1, "svg": ""}]}], "menu": "", "migrations": []};
+const KEY = "drill:" + DRILL.id;
+const app = document.getElementById("app");
+
+let marks = {};                     // 問題番号 → いまの ○×（"ok" / "ng"）
+try { marks = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { marks = {}; }
+// 一度でも×をつけた問題（○に直しても消えない）。「間違えた問題」「間違えた単語集」はこれで集める
+let ever = {};
+try { ever = JSON.parse(localStorage.getItem(KEY + ":ever") || "{}") || {}; } catch (e) { ever = {}; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(marks)); localStorage.setItem(KEY + ":ever", JSON.stringify(ever)); } catch (e) {}
+}
+// 単語を統合して問題番号が変わったら、前の記録を新しい番号に付け替える（migrations[i] は版 i → i+1、null は消えた問題）
+{
+  const MIG = DRILL.migrations || [];
+  let ver = null;
+  try { ver = localStorage.getItem(KEY + ":ver"); } catch (e) {}
+  // 版の記録がないのは、付け替えを入れる前から使っている人（記録あり）か、はじめての人（記録なし）
+  ver = ver === null ? (Object.keys(marks).length || Object.keys(ever).length ? 0 : MIG.length) : Number(ver);
+  const moved = ver < MIG.length;
+  for (; ver < MIG.length; ver++) {
+    const map = MIG[ver], m2 = {}, e2 = {};
+    for (const [n, v] of Object.entries(marks)) {
+      const t = n in map ? map[n] : n;
+      if (t !== null) m2[t] = m2[t] === "ng" ? "ng" : v;
+    }
+    for (const n of Object.keys(ever)) {
+      const t = n in map ? map[n] : n;
+      if (t !== null) e2[t] = 1;
+    }
+    marks = m2; ever = e2;
+  }
+  if (moved) save();
+  try { localStorage.setItem(KEY + ":ver", String(MIG.length)); } catch (e) {}
+}
+// 以前の記録で×になっている問題も「一度でも×」に引き継いで保存しておく
+if (Object.entries(marks).some(([n, v]) => v === "ng" && !ever[n])) {
+  for (const [n, v] of Object.entries(marks)) if (v === "ng") ever[n] = 1;
+  save();
+}
+function setMark(it, v) {            // ○×を記録する。×なら「一度でも×」にも入れる（今回はじめて入れたかを返す）
+  const added = v === "ng" && !ever[it.n];
+  marks[it.n] = v; quiz.got[it.n] = v;
+  if (v === "ng") ever[it.n] = 1;
+  save();
+  return added;
+}
+const everWrong = it => !!ever[it.n];
+
+const items = [];
+// 一問一答は配列 [問題, 答え, 重要, 単語番号, ヒント]、図つきの選択問題は辞書 {q, a, choices, svg, note, star}
+DRILL.sections.forEach((s, si) => s.items.forEach(x => {
+  const mc = !Array.isArray(x);
+  const [q, a, imp, w, hint, acc] = mc ? [x.q, x.a, x.star, x.w ?? null] : x;
+  items.push({ n: items.length + 1, si, q, a, star: !!imp, group: s.group || "", w: w ?? null, hint: hint || "",
+    choices: mc ? x.choices : null, svg: mc ? x.svg || "" : "", note: mc ? x.note || "" : "",
+    accept: mc ? null : acc || null });   // accept があればタイピングで答える（EA の日英）
+}));
+// 単語集のページ（vocab あり）は、×をつけた問題を単語ごとにまとめて「間違えた単語集」にする
+const VOCAB = DRILL.vocab || [];
+const wrongWords = () => [...new Set(items.filter(it => it.w !== null && everWrong(it)).map(it => it.w))].sort((a, b) => a - b);
+const groups = [...new Set(DRILL.sections.map(s => s.group).filter(Boolean))];
+const groupNote = g => (DRILL.group_notes || {})[g] || "";
+
+function fig(svg) {                 // svg はビルド時に作った図（外部入力ではない）
+  const d = document.createElement("div");
+  d.className = "fig";
+  d.innerHTML = svg;
+  return d;
+}
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const count = (list, v) => list.filter(it => v === "todo" ? !marks[it.n] : marks[it.n] === v).length;
+/* タイピングの採点：大文字小文字・句読点・「~」は無視、ハイフンとスラッシュは空白と同じ */
+const norm = s => s.toLowerCase().replace(/[‐‑–—−]/g, "-").replace(/[-/]/g, " ")
+  .replace(/[~〜….,!?'"’“”()]/g, "").replace(/\s+/g, " ").trim();
+const noArticle = s => s.replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim();
+function grade(input, it) {
+  const n = norm(input), accs = it.accept.map(norm);
+  if (accs.includes(n)) return { ok: true };
+  // 冠詞の有無は大目に見る（ただし the like → like のように1語になってしまうものは除く）
+  if (accs.some(t => noArticle(t).includes(" ") && noArticle(t) === noArticle(n))) return { ok: true };
+  return { ok: false };
+}
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function meter(list) {
+  const ok = count(list, "ok") / list.length * 100, ng = count(list, "ng") / list.length * 100;
+  return el("div", { class: "meter", "aria-hidden": "true" },
+    el("i", { class: "m-ok", style: `width:${ok}%` }), el("i", { class: "m-ng", style: `width:${ng}%` }));
+}
+function daysLeft() {
+  if (!DRILL.exam_date) return null;                           // 試験日が未定
+  const now = new Date(Date.now() + 9 * 3600e3);              // 日本時間
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const [y, m, d] = DRILL.exam_date.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - today) / 864e5);
+}
+const backBar = extra => el("div", { class: "top" },
+  el("button", { class: "back", type: "button", onclick: home }, "← メニュー"), extra || null);
+function show(...nodes) { app.replaceChildren(...nodes); window.scrollTo(0, 0); }
+
+/* ── メニュー ───────────────────────────── */
+let confirmReset = false;
+function home() {
+  quiz = null;
+  const ok = count(items, "ok"), ng = count(items, "ng"), todo = count(items, "todo");
+  const everNg = items.filter(everWrong).length;
+  const stars = items.filter(it => it.star);
+  const dl = daysLeft();
+  const title = el("h1", null);
+  DRILL.title.split(/\s+/).forEach((p, i) => { if (i) title.append(" "); title.append(el("span", { class: "seg" }, p)); });
+  const mode = (label, sub, onclick, opts = {}) =>
+    el("button", { class: "mode" + (opts.primary ? " primary" : "") + (opts.wide ? " wide" : "") + (opts.cls ? " " + opts.cls : ""), type: "button", disabled: !!opts.disabled, onclick },
+      el("span", { class: "label" }, label), el("span", { class: "sub" }, sub));
+
+  show(
+    el("header", null,
+      el("div", { class: "eyebrow" }, DRILL.course), title,
+      el("div", { class: "exam" },
+        el("span", null, "試験 ", el("strong", null, DRILL.exam)),
+        dl === null ? null : el("span", { class: "days" }, dl > 0 ? `あと${dl}日` : dl === 0 ? "今日が試験" : "試験は終了"),
+        el("span", null, `全${items.length}問`))),
+    el("div", { class: "progress" },
+      el("div", { class: "stats" },
+        el("span", { class: "s-ok" }, "○ ", el("b", null, ok)),
+        el("span", { class: "s-ng" }, "× ", el("b", null, ng)),
+        el("span", { class: "s-todo" }, "未回答 ", el("b", null, todo))),
+      meter(items)),
+    DRILL.menu === "simple" ? simpleModes(mode, everNg) : el("div", { class: "modes" + (VOCAB.length ? " vocab" : "") },
+      mode("単元別", `${DRILL.sections.length}単元から選ぶ`, units, { primary: true }),
+      mode("単元横断ランダム", `全${items.length}問をまぜて出題`, () => start("単元横断ランダム", shuffle(items))),
+      VOCAB.length
+        ? mode("間違えた単語集", wrongWords().length ? `${wrongWords().length}語・一度でも×をつけた単語` : "まだありません（一度でも×をつけた単語がここにたまる）", wrongList, { disabled: !wrongWords().length, wide: true, cls: "wrong" })
+        : mode("間違えた問題", everNg ? `一度でも×をつけた ${everNg}問` : "まだありません",
+            () => start("間違えた問題の復習", shuffle(items.filter(everWrong))), { disabled: !everNg }),
+      mode("★ 重要問題", `${stars.length}問`, () => start("★ 重要問題", shuffle(stars))),
+      mode("未回答だけ", todo ? `残り ${todo}問` : "全部解きました",
+        () => start("まだ解いていない問題", shuffle(items.filter(it => !marks[it.n]))), { disabled: !todo }),
+      mode("まとめ一覧", "答えつきで見直す", sheet),
+      groups.map(g => {
+        const list = items.filter(it => it.group === g);
+        return mode(g, `${list.length}問${groupNote(g) ? "・" + groupNote(g) : ""}`, () => start(g, shuffle(list)), { wide: true });
+      })),
+    el("div", { class: "under" },
+      el("details", null, el("summary", null, "使い方"),
+        el("p", null, DRILL.menu === "simple" ? "1問ずつ、ランダムな順番で出ます。4つの中から選ぶと、すぐに○×がつきます。一度でも×になった問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。" : "1問ずつ、ランダムな順番で問題が出ます。「単元横断ランダム」は全単元の問題をまぜて出します（単元ごとに順番どおり解きたいときは「単元別」で「順番に出す」）。答えを考えてから「答えを見る」を押し、合っていたら ○、まちがえたら × を押すと次へ進みます。一度でも×をつけた問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。")),
+      confirmReset
+        ? el("div", { class: "confirm" }, "○×の記録をすべて消しますか？",
+            el("button", { class: "chip", type: "button", onclick: () => { marks = {}; ever = {}; save(); confirmReset = false; home(); } }, "消す"),
+            el("button", { class: "chip", type: "button", onclick: () => { confirmReset = false; home(); } }, "やめる"))
+        : el("button", { class: "link", type: "button", disabled: ok + ng === 0, onclick: () => { confirmReset = true; home(); } }, "記録を消す")),
+    el("footer", null, el("div", null, `出典: ${DRILL.source}`), el("div", null, `更新: ${DRILL.updated}`)));
+}
+
+// すっきりメニュー（DRILL.menu が "simple"）：グループのボタンと「間違えた問題」だけを大きく並べる
+function simpleModes(mode, everNg) {
+  return el("div", { class: "modes simple" },
+    groups.map(g => {
+      const list = items.filter(it => it.group === g);
+      return mode(g, `${list.length}問${groupNote(g) ? "・" + groupNote(g) : ""}`, () => start(g, shuffle(list)), { wide: true });
+    }),
+    mode("間違えた問題", everNg ? `一度でも×をつけた ${everNg}問` : "まだありません（一度でも×をつけた問題がここにたまる）",
+      () => start("間違えた問題の復習", shuffle(items.filter(everWrong))), { disabled: !everNg, wide: true, cls: "wrong" }));
+}
+
+/* ── 単元を選ぶ ─────────────────────────── */
+// 単元別の出題順はランダムが標準。「順番に出す」を選んだらこの端末に覚えておく
+let unitRandom = true;
+try { unitRandom = localStorage.getItem(KEY + ":random") !== "0"; } catch (e) {}
+function setUnitRandom(v) {
+  unitRandom = v;
+  try { localStorage.setItem(KEY + ":random", v ? "1" : "0"); } catch (e) {}
+  units();
+}
+function units() {
+  show(backBar(), el("h2", null, "単元を選ぶ"),
+    el("div", { class: "filters", role: "group", "aria-label": "出題順" },
+      el("button", { class: "chip", type: "button", "aria-pressed": String(unitRandom), onclick: () => setUnitRandom(true) }, "ランダムに出す"),
+      el("button", { class: "chip", type: "button", "aria-pressed": String(!unitRandom), onclick: () => setUnitRandom(false) }, "順番に出す")),
+    el("div", { class: "choices" }, DRILL.sections.map((s, si) => {
+      const list = items.filter(it => it.si === si);
+      const head = s.group && s.group !== (DRILL.sections[si - 1] || {}).group
+        ? el("h3", { class: "ghead" }, s.group) : null;
+      return [head, el("button", { class: "choice", type: "button",
+        onclick: () => unitRandom ? start(s.title, shuffle(list)) : start(`${s.title}（順番）`, list) },
+        el("span", { class: "c-title" }, s.title),
+        el("span", { class: "c-meta" }, `○ ${count(list, "ok")} / ${list.length}問`),
+        meter(list))];
+    })));
+}
+
+/* ── 1問ずつ解く ────────────────────────── */
+let quiz = null;
+function start(name, list) {
+  if (!list.length) return home();
+  quiz = { name, list, i: 0, open: false, got: {}, order: {}, picked: null };
+  card();
+}
+function card() {
+  const { name, list, i } = quiz, it = list[i], mk = marks[it.n];
+  // 同じ問題を表示し直すとき（選択肢・ヒント・答えを見る）はスクロール位置を保つ
+  const same = quiz.shown === i, y = window.scrollY;
+  const body = [
+    el("div", { class: "meta" },
+      el("span", null, `No.${it.n}`),
+      it.star ? el("span", { class: "badge b-star" }, "★重要") : null,
+      quiz.picked || quiz.typed ? null : mk === "ng" ? el("span", { class: "badge b-ng" }, "前回 ×") : mk === "ok" ? el("span", { class: "badge b-ok" }, "前回 ○") : null,
+      el("span", null, DRILL.sections[it.si].title)),
+    el("div", { class: "qtext" }, it.q),
+  ];
+  if (it.choices) {
+    // 地図の A〜D はそのままの順、それ以外の選択肢は毎回並べかえる
+    if (!quiz.order[i]) quiz.order[i] = it.choices.every(c => c.length === 1) ? it.choices.slice() : shuffle(it.choices);
+    const picked = quiz.picked, letters = it.choices.every(c => c.length === 1);   // 地図の A〜D には番号を付けない
+    body.push(fig(it.svg),
+      el("div", { class: "opts" }, quiz.order[i].map((c, k) =>
+        el("button", { class: "opt" + (picked ? (c === it.a ? " right" : c === picked ? " wrong" : "") : ""),
+          type: "button", disabled: !!picked, onclick: () => pick(c) }, letters ? c : `${k + 1}. ${c}`))));
+    if (picked) body.push(
+      el("div", { class: "answer" }, (picked === it.a ? "○ 正解　" : "× 正解は ") + it.a),
+      it.note ? el("div", { class: "note" }, it.note) : null,
+      el("button", { class: "btn main", type: "button", id: "next", onclick: () => go(1) }, i + 1 < list.length ? "次の問題へ" : "結果を見る"));
+  } else if (it.accept) {
+    // 日英のタイピング：入力して「答え合わせ」→ ○か×と、単語集の表記を表示
+    const t = quiz.typed, [word, memo] = it.a.split("　［");
+    const input = el("input", { class: "type" + (t ? (t.ok ? " ok" : " ng") : ""), id: "answer", type: "text",
+      autocomplete: "off", autocapitalize: "none", autocorrect: "off", spellcheck: "false", lang: "en", enterkeyhint: "done",
+      "aria-label": "英語で答える", placeholder: "英語で入力", disabled: !!t });
+    input.value = t ? t.value : quiz.draft || "";
+    body.push(input);
+    if (!t) {
+      if (it.hint) body.push(quiz.hint
+        ? el("div", { class: "hint" }, it.hint)
+        : el("button", { class: "hintbtn", type: "button", onclick: () => { quiz.draft = input.value; quiz.hint = true; card(); } }, "ヒントを表示"));
+      body.push(el("div", { class: "typebtns" },
+        el("button", { class: "btn main", type: "button", onclick: () => typeCheck(false) }, "答え合わせ"),
+        el("button", { class: "btn", type: "button", onclick: () => typeCheck(true) }, "わからない")));
+    } else {
+      body.push(el("div", { class: "verdict " + (t.ok ? "ok" : "ng") },
+          el("div", { class: "vmark" }, t.ok ? "○" : "×"), el("div", { class: "vword" }, word)),
+        memo ? el("div", { class: "note" }, memo.replace(/］$/, "")) : null,
+        el("button", { class: "btn main", type: "button", id: "next", onclick: () => go(1) }, i + 1 < list.length ? "次の問題へ" : "結果を見る"),
+        !t.ok && !t.giveUp ? el("button", { class: "link", type: "button", onclick: typeOverride }, "これも正解にする（自分で判定）") : null);
+    }
+  } else if (quiz.open) {
+    body.push(el("div", { class: "answer" }, it.a),
+      el("div", { class: "judge" },
+        el("button", { class: "j-ok", type: "button", onclick: () => judge("ok") }, "○ 合ってた"),
+        el("button", { class: "j-ng", type: "button", onclick: () => judge("ng") }, "× まちがえた")));
+  } else {
+    if (it.hint) body.push(quiz.hint
+      ? el("div", { class: "hint" }, it.hint)
+      : el("button", { class: "hintbtn", type: "button", onclick: () => { quiz.hint = true; card(); } }, "ヒントを表示"));
+    body.push(el("button", { class: "reveal", type: "button", id: "reveal", onclick: () => { quiz.open = true; card(); } }, "答えを見る"));
+  }
+  show(
+    backBar(el("span", { class: "count" }, `${i + 1} / ${list.length}`)),
+    el("div", { class: "bar", "aria-hidden": "true" }, el("i", { style: `width:${(i / list.length) * 100}%` })),
+    el("div", { class: "where" }, name),
+    el("div", { class: "card" }, body),
+    el("div", { class: "nav" },
+      el("button", { type: "button", disabled: i === 0, onclick: () => go(-1) }, "← 前の問題"),
+      el("button", { type: "button", onclick: () => go(1) }, i + 1 < list.length ? "とばす →" : "おわる →")),
+    el("div", { class: "keys" }, it.choices ? "キーボード: 1〜4＝選ぶ　Enter＝次へ"
+      : it.accept ? "キーボード: Enter＝答え合わせ／次へ" : "キーボード: スペース＝答えを見る　1＝○　2＝×"));
+  if (it.accept && !quiz.typed) {
+    const inp = document.getElementById("answer");
+    inp.focus({ preventScroll: true });
+    inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+  quiz.shown = i;
+  if (same) {
+    window.scrollTo(0, y);
+    // 選んだあとの「次の問題へ」が画面の下に隠れていれば、そこまでだけ動かす
+    const next = document.getElementById("next");
+    if (next) next.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+}
+function typeCheck(giveUp) {
+  const it = quiz.list[quiz.i], value = document.getElementById("answer").value;
+  if (!giveUp && !norm(value)) return;
+  const r = giveUp ? { ok: false, giveUp: true } : grade(value, it);
+  quiz.typed = { value, ...r };
+  quiz.typed.added = setMark(it, r.ok ? "ok" : "ng");
+  card();
+}
+function typeOverride() {
+  const it = quiz.list[quiz.i];
+  quiz.typed.ok = true;
+  // 自分で正解にしたときは、この答えで入った「一度でも×」を取り消す
+  if (quiz.typed.added) delete ever[it.n];
+  setMark(it, "ok");
+  card();
+}
+function pick(c) {
+  const it = quiz.list[quiz.i];
+  quiz.picked = c;
+  setMark(it, c === it.a ? "ok" : "ng");
+  card();
+}
+function judge(v) {
+  setMark(quiz.list[quiz.i], v);
+  go(1);
+}
+function go(d) {
+  quiz.i = Math.max(0, quiz.i + d); quiz.open = false; quiz.hint = false; quiz.picked = null; quiz.typed = null; quiz.draft = "";
+  if (quiz.i >= quiz.list.length) return result();
+  card();
+}
+document.addEventListener("keydown", e => {
+  if (!quiz || e.altKey || e.ctrlKey || e.metaKey) return;
+  const cur = quiz.list[quiz.i];
+  if (cur && cur.accept) {            // タイピング：Enter で答え合わせ、答えたあとは Enter で次へ
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    if (!quiz.typed) { if (e.target.id === "answer") typeCheck(false); }
+    else go(1);
+    return;
+  }
+  if (cur && cur.choices) {           // 選択問題：1〜4で選ぶ、選んだあとは Enter／スペースで次へ
+    if (!quiz.picked && /^[1-9]$/.test(e.key) && quiz.order[quiz.i][+e.key - 1]) pick(quiz.order[quiz.i][+e.key - 1]);
+    else if (quiz.picked && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(1); }
+    return;
+  }
+  if (e.key === " " && !quiz.open) { e.preventDefault(); quiz.open = true; card(); }
+  else if (quiz.open && e.key === "1") judge("ok");
+  else if (quiz.open && e.key === "2") judge("ng");
+});
+
+/* ── 結果 ──────────────────────────────── */
+function result() {
+  const { name, list, got } = quiz;
+  quiz = null;
+  const ok = list.filter(it => got[it.n] === "ok").length;
+  const wrong = list.filter(it => got[it.n] === "ng");
+  const skipped = list.length - ok - wrong.length;
+  show(backBar(),
+    el("div", { class: "result" },
+      el("div", null, name),
+      el("div", { class: "big" }, `${ok} / ${list.length}`),
+      el("div", { class: "stats" },
+        el("span", { class: "s-ok" }, "○ ", el("b", null, ok)),
+        el("span", { class: "s-ng" }, "× ", el("b", null, wrong.length)),
+        skipped ? el("span", { class: "s-todo" }, "とばした ", el("b", null, skipped)) : null),
+      el("div", { class: "actions" },
+        wrong.length ? el("button", { class: "btn main", type: "button", onclick: () => start(`${name}（×の解き直し）`, wrong) }, `× の ${wrong.length}問をもう一度`) : null,
+        el("button", { class: wrong.length ? "btn" : "btn main", type: "button", onclick: () => start(name, list) }, "同じ問題をもう一度"),
+        el("button", { class: "btn", type: "button", onclick: home }, "メニューに戻る"))));
+}
+
+/* ── 間違えた単語集（単語集のページだけ） ── */
+function wrongList() {
+  const ids = wrongWords();
+  if (!ids.length) return home();
+  const inWrong = it => it.w !== null && ids.includes(it.w);
+  const drill = g => items.filter(it => it.group === g && inWrong(it));
+  show(backBar(el("span", { class: "count" }, `${ids.length}語`)),
+    el("h2", null, "間違えた単語集"),
+    el("p", { class: "count", style: "margin:0" }, "どこかのモードで一度でも×をつけた単語です。あとで○になっても、このリストに残ります（「今は○」の印が付きます）。"),
+    el("div", { class: "actions" },
+      groups.filter(g => drill(g).length).map((g, i) =>
+        el("button", { class: i ? "btn" : "btn main", type: "button", onclick: () => start(`間違えた単語（${g}）`, shuffle(drill(g))) },
+          `${g}で解き直す（${drill(g).length}問）`))),
+    el("ol", { class: "rows" }, ids.map(id => {
+      const v = VOCAB[id];
+      const still = items.some(it => it.w === id && marks[it.n] === "ng");
+      return el("li", { class: still ? "ng" : "ok" },
+        el("span", { class: "no" }, `${id + 1}`),
+        el("div", { class: "qa" },
+          el("div", { class: "q" }, `${v.en}（${v.pos}）`, still ? null : el("span", { class: "badge b-ok", style: "margin-left:8px" }, "今は○")),
+          el("div", { class: "a" }, v.ja)));
+    })));
+}
+
+/* ── まとめ一覧 ─────────────────────────── */
+const view = { unit: -1, hide: false, star: false, ng: false };
+function sheet() {
+  const chip = (label, on, fn) => el("button", { class: "chip", type: "button", "aria-pressed": String(on), onclick: () => { fn(); sheet(); } }, label);
+  const groups = DRILL.sections.map((s, si) => {
+    if (view.unit !== -1 && view.unit !== si) return null;
+    const list = items.filter(it => it.si === si && (!view.star || it.star) && (!view.ng || everWrong(it)));
+    if (!list.length) return null;
+    return el("section", null, el("h3", null, s.title),
+      el("ol", { class: "rows" }, list.map(it => {
+        const a = el("div", { class: "a" + (view.hide ? " hide" : "") }, it.choices && it.note ? `${it.a}　${it.note}` : it.a);
+        if (view.hide) a.addEventListener("click", () => a.classList.toggle("hide"));
+        return el("li", { class: marks[it.n] || "" },
+          el("span", { class: "no" }, it.star ? el("span", { class: "st" }, "★") : null, it.n),
+          el("div", { class: "qa" }, el("div", { class: "q" }, it.q), it.svg ? fig(it.svg) : null, a));
+      })));
+  }).filter(Boolean);
+  const y = window.scrollY;
+  show(backBar(), el("h2", null, "まとめ一覧"),
+    el("div", { class: "filters" },
+      chip("全単元", view.unit === -1, () => view.unit = -1),
+      DRILL.sections.map((s, si) => chip(`単元${si + 1}`, view.unit === si, () => view.unit = si))),
+    el("div", { class: "filters" },
+      chip("★だけ", view.star, () => view.star = !view.star),
+      chip("一度でも×", view.ng, () => view.ng = !view.ng),
+      chip("答えをかくす", view.hide, () => view.hide = !view.hide)),
+    view.hide ? el("p", { class: "count", style: "margin:0" }, "かくした答えは、タップすると表示されます。") : null,
+    groups.length ? el("div", { class: "sheet" }, groups) : el("p", { class: "empty" }, "あてはまる問題はありません。"));
+  window.scrollTo(0, y);
+}
+
+home();
+</script>
