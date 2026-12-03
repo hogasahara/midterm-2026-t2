@@ -64,7 +64,7 @@
 - section に "group" を付けるとメニューにグループのボタンが出る（古文は「単語・文学的知識」「文法」、時事は自動で「時事問題」）。補足は JSON の group_notes
 - 単語集は `"kind": "vocab"` の JSON（units → words）で書く。`tools/vocab.py` が英日・日英・空欄補充の3グループに展開し、ページには「間違えた単語集」（×をつけた単語の一覧と解き直し）が出る
 - JSON に `"menu": "simple"` を書くと、メニューがグループのボタンと「間違えた問題」だけになる（現代文で使用）
-- 用語の4択カードは `"kind": "cards"` の JSON（units → cards `[語, 意味, メモ, 重要]`、まぎらわしい語の組は `confusable`）で書く。`tools/cards.py` が「意味→語」「語→意味」の4択に展開する（誤りの選択肢は confusable の組を優先、語ごとに決まった乱数で毎回同じ）
+- 用語の4択カードは `"kind": "cards"` の JSON（units → cards `[語, 意味, メモ, 重要]`、まぎらわしい語の組は `confusable`、意味が重なって両方正解に見える語の組は `overlap`＝互いの誤りの選択肢にしない）で書く。`tools/cards.py` が「意味→語」「語→意味」の4択に展開する（誤りの選択肢は confusable の組を優先、語ごとに決まった乱数で毎回同じ）
 - 問題を消すと通し番号がずれるので、消した記録を JSON に残す。単語集は `merged`（統合前の unit・index・消した行・統合先）、ほかのドリルは `removed`（1回の削除ごとに、消す前の section・index・問題）。build_share.py が問題番号の付け替え表を作り、ページは開いたときに閲覧者の○×を新しい番号へ移す（版は `drill:<教科>:ver`）。記録は消さない・並べ替えない
 - 単語集の「日英」はタイピングで答えて自動で○×（正解の言い方は `vocab.variants()`、採点はページの JS の `grade()`）。文の形を覚える項目（`vocab.TYPING_SKIP`）は自己採点のまま
 - 図つきの選択問題（雨温図・世界地図）は items に辞書で書く（`{"q","choices","a","note","star","fig"}`）。図は `tools/figures.py` が SVG にする。雨温図のデータは `data/climate_normals.json`（学習用の概数）、地図は `data/world_land_110m.path`（Natural Earth 110m の陸地）
@@ -97,6 +97,7 @@
 | 保健 | https://claude.ai/artifact/1qhB7k6Rd6prm7J7prs1pQ |
 | EA（Winds of Change・Japan 1945 の単語） | https://claude.ai/artifact/RS1Zsjwo7Yt3A75S1T3HM6 |
 | 化学（電気化学：電池・電気分解） | https://claude.ai/artifact/TbfrGanH7g9xGXo8aq7XR5 |
+| 現代文（げんたん 論理テーマ 395〜459） | https://claude.ai/artifact/SNkAUjZ5nGvswo4QD7qw15 |
 
 個人用ページ（クラスには共有しない・非公開のまま）: `drills/<教科>/private/*.json` を build_share.py が1ファイル1ページで `share/<page_id>.html` にする。単語集の一部を抜き出すときは units の代わりに `"from"`（元の単語集）と `"pick"`（英語の見出しの一覧）を書く
 

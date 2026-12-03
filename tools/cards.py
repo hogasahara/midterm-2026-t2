@@ -5,7 +5,8 @@ make_drill.py（PDF）と build_share.py（共有ページ）の両方から使�
 用語カードの形:
     {"kind": "cards", "title": ..., "units": [{"unit": "カタカナ語①社会（359〜366）",
       "cards": [[語, 意味, メモ, 重要(1/0)], ...]}],
-     "confusable": [[まぎらわしい語, ...], ...]}
+     "confusable": [[まぎらわしい語, ...], ...],
+     "overlap": [[意味が重なる語, ...], ...]}
 
 展開後は「意味→語」「語→意味」の2グループ × 単元のセクションになる。
 誤りの選択肢は confusable で同じ組の語を優先し、残りは同じ種類の語（外来語どうし・それ以外どうし）から選ぶ。
@@ -30,15 +31,18 @@ def expand(data):
     words = [c[1] for c in cards]
     meaning = {c[1]: c[2] for c in cards}
     groups = data.get("confusable", [])
+    # 意味が重なる語の組（"overlap"）は、互いの誤りの選択肢にしない（どちらも正解に見えてしまうため）
+    apart = {(a, b) for g in data.get("overlap", []) for a in g for b in g if a != b}
     sections = []
     for mode in MODES:
         for u in data["units"]:
             items = []
             for word, mean, memo, star in u["cards"]:
                 rng = random.Random(f"{data['title']}|{mode}|{word}")
-                near = [w for g in groups if word in g for w in g if w != word and w in meaning]
+                near = [w for g in groups if word in g for w in g
+                        if w != word and w in meaning and (word, w) not in apart]
                 rng.shuffle(near)
-                same = [w for w in words if w != word and w not in near
+                same = [w for w in words if w != word and w not in near and (word, w) not in apart
                         and bool(katakana.match(w)) == bool(katakana.match(word))]
                 rng.shuffle(same)
                 wrong = list(dict.fromkeys(near + same))[:3]
@@ -50,7 +54,7 @@ def expand(data):
                 note = f"{word}＝{mean}" + (f"　［{memo}］" if memo else "")
                 items.append({"q": q, "choices": choices, "a": a, "note": note, "star": star})
             sections.append({"title": f"{mode}｜{u['unit']}", "group": mode, "items": items})
-    out = {k: v for k, v in data.items() if k not in ("units", "kind", "confusable")}
+    out = {k: v for k, v in data.items() if k not in ("units", "kind", "confusable", "overlap")}
     out["sections"] = sections
     out["group_notes"] = {**GROUP_NOTES, **data.get("group_notes", {})}
     return out

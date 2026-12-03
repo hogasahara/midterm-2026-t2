@@ -26,6 +26,11 @@
       "folder": "chem",
       "label": "化学",
       "exam": null
+    },
+    "現代文": {
+      "folder": "gendaibun",
+      "label": "現代文",
+      "exam": null
     }
   }
 }
