@@ -10,7 +10,8 @@
   - 「〜条約」「〜運動」のように終わりが同じもの、カタカナ語にはカタカナ語、同じ単元のもの を優先する。
 選び方は問題ごとに決まった乱数なので、何度作り直しても同じ選択肢になる。
 自動で作ると不自然になる問題は、JSON の問題を辞書（choices つき）で書けば、それがそのまま使われる。
-同じ種類の語（高気圧の名前、生殖器の名前など）は JSON の "choice_groups"（語のリストのリスト）に書くと、
+誤りの選択肢を手で決めるときは、JSON の "choice_wrong"（{問題文: [誤り, 誤り, 誤り]}）に書く（問題の形は変えない）。
+同じ種類の語（人物・条約・高気圧の名前など）は JSON の "choice_groups"（語のリストのリスト、または {種類: [語, ...]}）に書くと、
 答えがその中にある問題は、まず同じリストの語から誤りの選択肢を選ぶ。
 """
 
@@ -35,6 +36,17 @@ def parts(s):
     return [p for p in norm(s).split(SEP) if p] if SEP in norm(s) else [s]
 
 
+# 数量の答え（年・度・％など）とみなす単位。「8カ国連合軍」「ヴィルヘルム2世」のような名前は数量ではない
+UNITS = ("年", "年代", "月", "日", "世紀", "度", "分", "km", "%", "％", "週", "週間", "週目", "週未満", "歳代", "歳",
+         "時間", "人", "万人", "回", "倍", "")
+NUM = re.compile(r"^(約|東経|西経|北緯|南緯|妊娠満|国土の約)?[0-9０-９]")
+
+
+def numeric(s):
+    n = norm(s)
+    return bool(NUM.match(n)) and unit(s) in UNITS
+
+
 def unit(s):
     """数字の答えの単位（「1935年」→「年」、「6〜8週間」→「週間」）。"""
     m = re.findall(r"[0-9０-９]+([^0-9０-９〜～・、]*)", norm(s))
@@ -49,11 +61,11 @@ def kata_ratio(s):
 def score(a, c, same_section):
     na, nc = norm(a), norm(c)
     s = 0.0
-    da, dc = bool(DIGIT.search(na)), bool(DIGIT.search(nc))
+    da, dc = numeric(a), numeric(c)
     if da != dc:
         s -= 10
     elif da:
-        s += 4 + (4 if unit(a) == unit(c) else -3)
+        s += 4 + (4 if unit(a) == unit(c) else -12)   # 単位のちがう数（年と度など）は並べない
     pa, pc = len(parts(a)), len(parts(c))
     s += 4 if pa == pc else -8
     ra, rc = kata_ratio(a), kata_ratio(c)
@@ -122,6 +134,9 @@ def convert(data):
     if not data.get("choice") or "vocab" in data:   # 単語集は vocab.expand が選択肢を作る（日英はタイピングのまま）
         return data
     pool = [(it[1], si) for si, s in enumerate(data["sections"]) for it in s["items"] if isinstance(it, list)]
+    groups = data.get("choice_groups", [])
+    if isinstance(groups, dict):   # {種類の名前: [語, ...]} でも書ける
+        groups = list(groups.values())
     sections = []
     for si, s in enumerate(data["sections"]):
         items = []
@@ -131,8 +146,9 @@ def convert(data):
                 continue
             q, a, *rest = it
             rng = random.Random(f"{data['title']}|{q}")
-            wrong = distractors(q, a, [(x, i) for x, i in pool if not (x == a and i == si)] + [(a, si)], rng,
-                                groups=data.get("choice_groups", []))
+            fixed = data.get("choice_wrong", {}).get(q)
+            wrong = fixed if fixed else distractors(q, a, [(x, i) for x, i in pool if not (x == a and i == si)] + [(a, si)], rng,
+                                groups=groups)
             choices = [a] + wrong
             rng.shuffle(choices)
             # 記述の解答例は、選択肢では「（例）」を付けない（どれも解答例なので）
