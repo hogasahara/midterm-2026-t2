@@ -53,7 +53,7 @@ OVERRIDES = {
 def variants(en):
     if en in OVERRIDES:
         return OVERRIDES[en]
-    out = []
+    out, later = [], []
     for alt in [a.strip() for a in en.split(" / ")]:
         alt = re.sub(r",\s*~$", "", alt)                          # Long story short, ~
         opts = [alt]
@@ -65,7 +65,11 @@ def variants(en):
             choices = [t.split("/") if "/" in t and len(t) > 1 else [t] for t in toks]
             for combo in itertools.product(*choices):
                 out.append(" ".join(combo))
-    return list(dict.fromkeys(v for v in out if v))
+            # 「beside A」のように A・J・N まで打った答えも正解にする（後ろに足すので表示や並びは変わらない）
+            if any(t in ("A", "J", "N") for t in o.split()):
+                full = [t.split("/") if "/" in t and len(t) > 1 else [t] for t in o.split()]
+                later.extend(" ".join(c) for c in itertools.product(*full))
+    return list(dict.fromkeys(v for v in out + later if v))
 
 
 def resolve(data):

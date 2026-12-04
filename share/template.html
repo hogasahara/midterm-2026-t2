@@ -546,7 +546,7 @@ function result() {
         el("span", { class: "s-ng" }, "× ", el("b", null, wrong.length)),
         skipped ? el("span", { class: "s-todo" }, "とばした ", el("b", null, skipped)) : null),
       el("div", { class: "actions" },
-        wrong.length ? el("button", { class: "btn main", type: "button", onclick: () => start(`${name}（×の解き直し）`, wrong) }, `× の ${wrong.length}問をもう一度`) : null,
+        wrong.length ? el("button", { class: "btn main", type: "button", onclick: () => start(`${name.replace(/（×の解き直し）$/, "")}（×の解き直し）`, wrong) }, `× の ${wrong.length}問をもう一度`) : null,
         el("button", { class: wrong.length ? "btn" : "btn main", type: "button", onclick: () => start(name, list) }, "同じ問題をもう一度"),
         el("button", { class: "btn", type: "button", onclick: home }, "メニューに戻る"))));
 }
