@@ -48,7 +48,7 @@
 
 ## 対策ボード（claude.ai アーティファクト）
 
-- URL: https://claude.ai/artifact/MWNA7B5A7waN1H6VcLbNVJ
+- アーティファクトは 12/5 に削除（中間のアーティファクトはすべて削除済み）。以下は当時の仕組みの記録
 - チェック状態はアーティファクトの共有DB（collection `checks`、doc id は `MMDD-<タスク番号>` または prep の id、値は `{done: bool}`）に保存されている
 - 計画を変えたら `python tools/build_board.py` を実行し、Artifact ツールで `board/artifact.html` を上記 URL に再公開する（capabilities は db・user を維持）
 - `board/index.html` を直接開いた場合、チェックはそのブラウザの localStorage に保存される（アーティファクトとは共有されない）
@@ -60,7 +60,7 @@
 
 - 生成: `python3 tools/build_share.py` → `drills/<教科>/*.json` を `share/template.html` に埋め込み `share/<教科フォルダ名>.html` を出力（ドリルがある教科だけ）
 - ドリルを作ったら build_share.py を実行し、その教科の URL に Artifact ツールで再公開する（未公開の教科は新規公開して下の表に URL を追記）
-- 削除したページ（中間の現代文・タイピングのデモ）は再公開しない。同じファイルを公開すると新しい URL のページが別にできてしまう
+- 中間のアーティファクト（対策ボード・中間の教科別ページ・EA 苦手単語・タイピングのデモ）は 12/5 にすべて削除した。再公開しない（同じファイルを公開すると新しい URL のページが別にできてしまう）。build_share.py が中間の share/*.html を作り直しても公開はしない
 - ○×の記録は閲覧者ごとのブラウザ（localStorage）に保存。共有DBは使わない。キー `drill:<教科>` がいまの○×、`drill:<教科>:ever` が一度でも×をつけた問題（「間違えた問題」「間違えた単語集」はこちらで集め、○にしても消えない）
 - section に "group" を付けるとメニューにグループのボタンが出る（古文は「単語・文学的知識」「文法」、時事は自動で「時事問題」）。補足は JSON の group_notes
 - 単語集は `"kind": "vocab"` の JSON（units → words）で書く。`tools/vocab.py` が英日・日英・空欄補充の3グループに展開し、ページには「間違えた単語集」（×をつけた単語の一覧と解き直し）が出る
@@ -74,11 +74,11 @@
 
 | 教科 | URL |
 |---|---|
-| 地理 | https://claude.ai/artifact/SXzgdvqiZy2tuwDJq553zB |
-| 歴史 | https://claude.ai/artifact/2PTLYU9jtFmew82J7Zg7XY |
-| 古文 | https://claude.ai/artifact/1s6zmcm1JivHFLvxzV1Fzj |
-| EA | https://claude.ai/artifact/MzPrcQJPLkEKqTse7HPzWT |
-| 現代文 | （12/5 削除。`share/gendaibun.html` はリポジトリに残っている） |
+| 地理 | （12/5 削除） |
+| 歴史 | （12/5 削除） |
+| 古文 | （12/5 削除） |
+| EA | （12/5 削除） |
+| 現代文 | （12/5 削除） |
 
 ### 期末（二学期期末テスト）
 
@@ -105,7 +105,7 @@
 
 | ページ | URL |
 |---|---|
-| EA 苦手単語まとめ（`ea-nigate`） | https://claude.ai/artifact/HxAZuBSZaarRJsqJ867w6g |
+| EA 苦手単語まとめ（`ea-nigate`、中間） | （12/5 削除） |
 
 デモ（本番とは別ページ）: EA 日英タイピング（アーティファクトは 12/5 に削除）… `python3 tools/build_typing_demo.py` で `share/typing_demo_template.html` から `share/ea-typing-demo.html` を生成（採点ルールはスクリプト冒頭のコメント）
 
