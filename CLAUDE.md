@@ -94,7 +94,7 @@
 | 教科 | URL |
 |---|---|
 | 歴史（No.20〜25・時事 10/22〜12/3） | https://claude.ai/artifact/V31MT6ygrB7JVRriyvBEnh |
-| 地理（地図・日本の地形と自然災害） | https://claude.ai/artifact/RNGfVyas8exX3qoGFeDzrq |
+| 地理（地図・日本の地形と自然災害・防災。範囲はノート5枚で完了） | https://claude.ai/artifact/RNGfVyas8exX3qoGFeDzrq |
 | 保健 | https://claude.ai/artifact/1qhB7k6Rd6prm7J7prs1pQ |
 | EA（Winds of Change・Japan 1945 の単語） | https://claude.ai/artifact/RS1Zsjwo7Yt3A75S1T3HM6 |
 | 化学（電気化学：電池・電気分解） | https://claude.ai/artifact/TbfrGanH7g9xGXo8aq7XR5 |
