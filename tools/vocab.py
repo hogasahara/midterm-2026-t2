@@ -109,7 +109,7 @@ def senses(ja):
 
 
 # 訳語は違っても意味がほぼ同じで、選択肢に並べると正解が2つになる組
-SYNONYMS = [{"gain", "obtain"}, {"trigger", "awake"}]
+SYNONYMS = [{"gain", "obtain"}, {"trigger", "awake"}, {"lie", "lie in A"}, {"reliance", "reliability"}]
 
 
 def overlap(ja1, ja2, en1="", en2=""):

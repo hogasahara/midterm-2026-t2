@@ -92,6 +92,15 @@ def history(d):
     """
     steps = []
     if d.get("kind") == "vocab":
+        # added（最後に単元を足した記録）。キーは単語番号なので、足す前の版を作れば付け替え表ができる
+        assert not (d.get("added") and d.get("merged")), "added と merged を同じ単語集で使う形には未対応"
+        after = d
+        for batch in reversed(d.get("added", [])):
+            n = len(batch["units"])
+            assert [u["unit"] for u in after["units"][-n:]] == batch["units"], "added の単元は単語集の最後に並べる"
+            before = {**after, "units": after["units"][:-n]}
+            steps.insert(0, (before, after, lambda k: k))
+            after = before
         vs = vocab.versions(d)
         for i, m in enumerate(d.get("merged", [])):
             wmap = vocab.wid_map(vs[i], vs[i + 1], m)
