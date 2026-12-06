@@ -87,7 +87,8 @@ def arrange(raw, remap=None):
 def history(d):
     """ドリルの変更の履歴を古い順に [(前の版, 後の版, キーを後の版に直す関数), ...] で返す。
 
-    単語集は merged（単語の統合）、ほかのドリルは removed（問題の削除。1回の削除が1件）を記録する。
+    単語集は merged（単語の統合）、ほかのドリルは removed（問題の削除。1回の削除が1件）か
+    added（最後に単元を足した。時事より前に並ぶドリルで、時事の番号がずれるとき）を記録する。
     """
     steps = []
     if d.get("kind") == "vocab":
@@ -97,6 +98,15 @@ def history(d):
             steps.append((vs[i], vs[i + 1], lambda k, wmap=wmap: (k[0], k[1], wmap[k[2]])))
         return steps
     after = d
+    # added（ドリルの最後に単元を足した記録）。時事は教科のドリルのあとに並ぶので、足すと時事の番号がずれる。
+    # 足す前の版を作れば、キーは変わらないので付け替え表ができる（removed と同時には使わない）
+    assert not (d.get("added") and d.get("removed")), "added と removed を同じドリルで使う形には未対応"
+    for batch in reversed(d.get("added", [])):
+        n = len(batch["sections"])
+        assert [s["title"] for s in after["sections"][-n:]] == batch["sections"], "added の単元はドリルの最後に並べる"
+        before = {**after, "sections": after["sections"][:-n]}
+        steps.insert(0, (before, after, lambda k: k))
+        after = before
     for batch in reversed(d.get("removed", [])):
         secs = [{**s, "items": list(s["items"])} for s in after["sections"]]
         titles = [s["title"] for s in secs]
