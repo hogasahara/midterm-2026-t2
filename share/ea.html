@@ -109,6 +109,12 @@ h2{font-size:18px;margin:0;text-wrap:balance}
 .qtext{font-size:19px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-line}
 .reveal{border:2px dashed var(--accent);color:var(--accent);background:var(--accent-soft);border-radius:10px;padding:14px;font-weight:700;cursor:pointer;font-size:16px}
 .hintbtn{justify-self:start;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:999px;padding:4px 14px;font-size:14px;cursor:pointer}
+.refopts{margin:0;padding:10px 12px 10px 2.2em;display:grid;gap:4px;font-size:15px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.refopts li.right{color:var(--ok);font-weight:700}
+.style{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13px;color:var(--muted)}
+.style>span{grid-column:1/-1}
+.style .chip{display:grid;gap:1px;font-size:15px;padding:6px 8px;border-radius:12px;text-align:center}
+.style .chip small{font-size:11px;font-weight:400}
 .hint{justify-self:start;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:4px 14px;font-size:15px}
 .fig{border-radius:8px;overflow:hidden;background:var(--paper)}
 .fig svg{display:block;width:100%;height:auto}
@@ -250,6 +256,19 @@ DRILL.sections.forEach((s, si) => s.items.forEach(x => {
     choices: mc ? x.choices : null, svg: mc ? x.svg || "" : "", note: mc ? x.note || "" : "",
     accept: mc ? null : acc || null });   // accept があればタイピングで答える（EA の日英）
 }));
+// 答え方：選択肢・タイピングで答えて自動で○×（"auto"）か、考えてから「答えを見る」で自分で○×（"reveal"）か。この端末に覚えておく
+const AUTO = items.some(it => it.choices || it.accept);
+let style = "auto";
+try { if (localStorage.getItem(KEY + ":style") === "reveal") style = "reveal"; } catch (e) {}
+function setStyle(v) {
+  style = v;
+  try { localStorage.setItem(KEY + ":style", v); } catch (e) {}
+  home();
+}
+const autoNow = it => style === "auto" && !!(it.choices || it.accept);
+// 「答えを見る」でも、選択肢がないと答えが決まらない問題（正しいもの・誤っているもの・ないものを選ぶ など）は選択肢を出す
+const NEED = /誤って|誤り|ないもの|でないもの|正誤|について、?正しいもの|に関する記述|最も(大きい|小さい|高い|低い)/;
+const needOpts = it => it.w === null && NEED.test(it.q);
 // 単語集のページ（vocab あり）は、×をつけた問題を単語ごとにまとめて「間違えた単語集」にする
 const VOCAB = DRILL.vocab || [];
 const wrongWords = () => [...new Set(items.filter(it => it.w !== null && everWrong(it)).map(it => it.w))].sort((a, b) => a - b);
@@ -329,6 +348,12 @@ function home() {
         el("span", { class: "s-ng" }, "× ", el("b", null, ng)),
         el("span", { class: "s-todo" }, "未回答 ", el("b", null, todo))),
       meter(items)),
+    AUTO ? el("div", { class: "style", role: "group", "aria-label": "答え方" },
+      el("span", null, "答え方"),
+      el("button", { class: "chip", type: "button", "aria-pressed": String(style === "auto"), onclick: () => setStyle("auto") },
+        items.some(it => it.accept) ? "選ぶ・打ちこむ" : "選択肢で答える", el("small", null, "自動で○×")),
+      el("button", { class: "chip", type: "button", "aria-pressed": String(style === "reveal"), onclick: () => setStyle("reveal") },
+        "答えを見る", el("small", null, "自分で○×"))) : null,
     DRILL.menu === "simple" ? simpleModes(mode, everNg) : el("div", { class: "modes" + (VOCAB.length ? " vocab" : "") },
       mode("単元別", `${DRILL.sections.length}単元から選ぶ`, units, { primary: true }),
       mode("単元横断ランダム", `全${items.length}問をまぜて出題`, () => start("単元横断ランダム", shuffle(items))),
@@ -346,13 +371,25 @@ function home() {
       })),
     el("div", { class: "under" },
       el("details", null, el("summary", null, "使い方"),
-        el("p", null, DRILL.menu === "simple" ? "1問ずつ、ランダムな順番で出ます。4つの中から選ぶと、すぐに○×がつきます。一度でも×になった問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。" : "1問ずつ、ランダムな順番で問題が出ます。「単元横断ランダム」は全単元の問題をまぜて出します（単元ごとに順番どおり解きたいときは「単元別」で「順番に出す」）。答えを考えてから「答えを見る」を押し、合っていたら ○、まちがえたら × を押すと次へ進みます。一度でも×をつけた問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。")),
+        AUTO ? usage() : el("p", null, "1問ずつ、ランダムな順番で問題が出ます。「単元横断ランダム」は全単元の問題をまぜて出します（単元ごとに順番どおり解きたいときは「単元別」で「順番に出す」）。答えを考えてから「答えを見る」を押し、合っていたら ○、まちがえたら × を押すと次へ進みます。一度でも×をつけた問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。")),
       confirmReset
         ? el("div", { class: "confirm" }, "○×の記録をすべて消しますか？",
             el("button", { class: "chip", type: "button", onclick: () => { marks = {}; ever = {}; save(); confirmReset = false; home(); } }, "消す"),
             el("button", { class: "chip", type: "button", onclick: () => { confirmReset = false; home(); } }, "やめる"))
         : el("button", { class: "link", type: "button", disabled: ok + ng === 0, onclick: () => { confirmReset = true; home(); } }, "記録を消す")),
     el("footer", null, el("div", null, `出典: ${DRILL.source}`), el("div", null, `更新: ${DRILL.updated}`)));
+}
+
+// 使い方（選択肢・タイピングのあるページ）
+function usage() {
+  const typing = items.some(it => it.accept);
+  return [
+    el("p", null, "1問ずつ、ランダムな順番で問題が出ます。" + (DRILL.menu === "simple" ? "" : "「単元横断ランダム」は全単元の問題をまぜて出します（単元ごとに順番どおり解きたいときは「単元別」で「順番に出す」）。")),
+    el("p", null, "答え方は、メニューの「答え方」で2通りから選べます（この端末に覚えておきます）。"),
+    el("p", null, typing ? "・選ぶ・打ちこむ：4つの中から選ぶか、英語を打ちこんで「答え合わせ」を押すと、すぐに○×がつきます。"
+      : "・選択肢で答える：4つの中から選ぶと、すぐに○×がつきます。"),
+    el("p", null, "・答えを見る：選択肢を出さずに答えを考え、「答えを見る」を押して、合っていたら ○、まちがえたら × を押すと次へ進みます。「正しいものを選ぶ」「誤っているものを選ぶ」のように、選択肢がないと答えられない問題だけは選択肢も出ます。ほかの問題も「選択肢を見る」で選択肢を確かめられます。"),
+    el("p", null, "どちらの答え方でも、○×の記録は同じです。一度でも×になった問題は「間違えた問題」にたまり、あとで○になっても残ります。○×の記録はこの端末のブラウザにだけ残ります。")];
 }
 
 // すっきりメニュー（DRILL.menu が "simple"）：グループのボタンと「間違えた問題」だけを大きく並べる
@@ -411,7 +448,7 @@ function card() {
       el("span", null, DRILL.sections[it.si].title)),
     el("div", { class: "qtext" }, it.q),
   ];
-  if (it.choices) {
+  if (it.choices && autoNow(it)) {
     // 地図の A〜D はそのままの順、それ以外の選択肢は毎回並べかえる
     if (!quiz.order[i]) quiz.order[i] = it.choices.every(c => c.length === 1) ? it.choices.slice() : shuffle(it.choices);
     const picked = quiz.picked, letters = it.choices.every(c => c.length === 1);   // 地図の A〜D には番号を付けない
@@ -423,7 +460,7 @@ function card() {
       el("div", { class: "answer" }, (picked === it.a ? "○ 正解　" : "× 正解は ") + it.a),
       it.note ? el("div", { class: "note" }, it.note) : null,
       el("button", { class: "btn main", type: "button", id: "next", onclick: () => go(1) }, i + 1 < list.length ? "次の問題へ" : "結果を見る"));
-  } else if (it.accept) {
+  } else if (it.accept && autoNow(it)) {
     // 日英のタイピング：入力して「答え合わせ」→ ○か×と、単語集の表記を表示
     const t = quiz.typed, [word, memo] = it.a.split("　［");
     const input = el("input", { class: "type" + (t ? (t.ok ? " ok" : " ng") : ""), id: "answer", type: "text",
@@ -445,8 +482,23 @@ function card() {
         el("button", { class: "btn main", type: "button", id: "next", onclick: () => go(1) }, i + 1 < list.length ? "次の問題へ" : "結果を見る"),
         !t.ok && !t.giveUp ? el("button", { class: "link", type: "button", onclick: typeOverride }, "これも正解にする（自分で判定）") : null);
     }
+  } else {
+    // 答えを見る形式（選択問題・タイピングの問題も、答え方が「答えを見る」のときはここ）
+    if (it.svg) body.push(fig(it.svg));
+    if (it.choices && !it.choices.every(c => c.length === 1)) {      // 地図の A〜D・○× は選択肢の一覧を出さない
+      if (!quiz.order[i]) quiz.order[i] = shuffle(it.choices);
+      if (needOpts(it) || quiz.opts) body.push(el("ol", { class: "refopts" },
+        quiz.order[i].map(c => el("li", { class: quiz.open && c === it.a ? "right" : "" }, c))));
+      else if (!quiz.open) body.push(el("button", { class: "hintbtn", type: "button", onclick: () => { quiz.opts = true; card(); } }, "選択肢を見る"));
+    }
+  }
+  if (autoNow(it)) {
+    // 選択肢・タイピングで答える形は上で作った
   } else if (quiz.open) {
-    body.push(el("div", { class: "answer" }, it.a),
+    const [word, memo] = it.accept ? it.a.split("　［") : [it.a, ""];
+    const note = it.choices ? it.note : memo ? memo.replace(/］$/, "") : "";
+    body.push(el("div", { class: "answer" }, word),
+      note ? el("div", { class: "note" }, note) : null,
       el("div", { class: "judge" },
         el("button", { class: "j-ok", type: "button", onclick: () => judge("ok") }, "○ 合ってた"),
         el("button", { class: "j-ng", type: "button", onclick: () => judge("ng") }, "× まちがえた")));
@@ -464,9 +516,10 @@ function card() {
     el("div", { class: "nav" },
       el("button", { type: "button", disabled: i === 0, onclick: () => go(-1) }, "← 前の問題"),
       el("button", { type: "button", onclick: () => go(1) }, i + 1 < list.length ? "とばす →" : "おわる →")),
-    el("div", { class: "keys" }, it.choices ? "キーボード: 1〜4＝選ぶ　Enter＝次へ"
+    el("div", { class: "keys" }, !autoNow(it) ? "キーボード: スペース＝答えを見る　1＝○　2＝×"
+      : it.choices ? "キーボード: 1〜4＝選ぶ　Enter＝次へ"
       : it.accept ? "キーボード: Enter＝答え合わせ／次へ" : "キーボード: スペース＝答えを見る　1＝○　2＝×"));
-  if (it.accept && !quiz.typed) {
+  if (it.accept && autoNow(it) && !quiz.typed) {
     const inp = document.getElementById("answer");
     inp.focus({ preventScroll: true });
     inp.setSelectionRange(inp.value.length, inp.value.length);
@@ -506,21 +559,21 @@ function judge(v) {
   go(1);
 }
 function go(d) {
-  quiz.i = Math.max(0, quiz.i + d); quiz.open = false; quiz.hint = false; quiz.picked = null; quiz.typed = null; quiz.draft = "";
+  quiz.i = Math.max(0, quiz.i + d); quiz.open = false; quiz.hint = false; quiz.picked = null; quiz.typed = null; quiz.draft = ""; quiz.opts = false;
   if (quiz.i >= quiz.list.length) return result();
   card();
 }
 document.addEventListener("keydown", e => {
   if (!quiz || e.altKey || e.ctrlKey || e.metaKey) return;
   const cur = quiz.list[quiz.i];
-  if (cur && cur.accept) {            // タイピング：Enter で答え合わせ、答えたあとは Enter で次へ
+  if (cur && cur.accept && autoNow(cur)) {   // タイピング：Enter で答え合わせ、答えたあとは Enter で次へ
     if (e.key !== "Enter" || e.isComposing) return;
     e.preventDefault();
     if (!quiz.typed) { if (e.target.id === "answer") typeCheck(false); }
     else go(1);
     return;
   }
-  if (cur && cur.choices) {           // 選択問題：1〜4で選ぶ、選んだあとは Enter／スペースで次へ
+  if (cur && cur.choices && autoNow(cur)) {  // 選択問題：1〜4で選ぶ、選んだあとは Enter／スペースで次へ
     if (!quiz.picked && /^[1-9]$/.test(e.key) && quiz.order[quiz.i][+e.key - 1]) pick(quiz.order[quiz.i][+e.key - 1]);
     else if (quiz.picked && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(1); }
     return;
